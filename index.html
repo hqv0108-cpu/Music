@@ -1,1287 +1,2122 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Design Document (GDD) — Sunnyvale: Open-World 3D Cute Life Sim</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-main: #FFFBF4;
-      --bg-card: #FFFFFF;
-      --bg-soft: #F6F1E7;
-      --primary: #4CAF82;
-      --primary-dark: #358A63;
-      --primary-light: #E6F6EE;
-      --accent-peach: #FF8E6E;
-      --accent-peach-light: #FFF0EB;
-      --accent-sky: #58B4E3;
-      --accent-sky-light: #EBF7FD;
-      --accent-sun: #F4B942;
-      --accent-sun-light: #FEF7E6;
-      --accent-lavender: #9B7EDE;
-      --accent-lavender-light: #F3EEFC;
-      --text-main: #2F3437;
-      --text-muted: #66707A;
-      --border: #EAE3D5;
-      --shadow: 0 8px 24px rgba(85, 72, 50, 0.06);
-      --radius: 20px;
-      --radius-sm: 12px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      line-height: 1.7;
-      background-image: radial-gradient(#EAE3D5 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
-
-    h1, h2, h3, h4 {
-      font-family: 'Quicksand', 'Nunito', sans-serif;
-      font-weight: 700;
-      color: #24292E;
-      line-height: 1.3;
-    }
-
-    /* Layout */
-    .layout {
-      display: flex;
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 24px;
-      gap: 28px;
-    }
-
-    /* Sidebar Navigation */
-    .sidebar {
-      width: 270px;
-      flex-shrink: 0;
-      position: sticky;
-      top: 24px;
-      height: calc(100vh - 48px);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px 18px;
-      box-shadow: var(--shadow);
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 18px;
-      margin-bottom: 18px;
-      border-bottom: 2px dashed var(--border);
-    }
-
-    .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--primary), var(--accent-sky));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      color: #fff;
-      box-shadow: 0 4px 10px rgba(76, 175, 130, 0.3);
-    }
-
-    .brand-text h2 {
-      font-size: 1.15rem;
-      margin-bottom: 2px;
-    }
-
-    .brand-text span {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .nav-group {
-      margin-bottom: 16px;
-    }
-
-    .nav-label {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--text-muted);
-      padding: 0 12px 6px;
-    }
-
-    .nav-link {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      color: var(--text-main);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 700;
-      transition: all 0.2s ease;
-      margin-bottom: 3px;
-    }
-
-    .nav-link:hover, .nav-link.active {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      transform: translateX(3px);
-    }
-
-    .sidebar-footer {
-      margin-top: auto;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    /* Main Content */
-    .main {
-      flex: 1;
-      min-width: 0;
-    }
-
-    /* Hero Banner */
-    .hero {
-      background: linear-gradient(135deg, #4CAF82 0%, #58B4E3 60%, #F4B942 125%);
-      border-radius: 26px;
-      padding: 40px 42px;
-      color: #fff;
-      position: relative;
-      overflow: hidden;
-      margin-bottom: 28px;
-      box-shadow: 0 12px 32px rgba(76, 175, 130, 0.22);
-    }
-
-    .hero::after {
-      content: "";
-      position: absolute;
-      right: -40px;
-      bottom: -50px;
-      width: 240px;
-      height: 240px;
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 50%;
-    }
-
-    .hero-badge {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(6px);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-
-    .hero h1 {
-      color: #fff;
-      font-size: 2.35rem;
-      margin-bottom: 12px;
-      letter-spacing: -0.5px;
-    }
-
-    .hero p {
-      font-size: 1.05rem;
-      max-width: 780px;
-      opacity: 0.96;
-      margin-bottom: 22px;
-    }
-
-    .meta-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .meta-pill {
-      background: rgba(255, 255, 255, 0.92);
-      color: #24292E;
-      padding: 7px 14px;
-      border-radius: 12px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Section Cards */
-    .section {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 32px 34px;
-      margin-bottom: 26px;
-      box-shadow: var(--shadow);
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 22px;
-      padding-bottom: 14px;
-      border-bottom: 2px solid var(--bg-soft);
-    }
-
-    .section-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      flex-shrink: 0;
-    }
-
-    .icon-green { background: var(--primary-light); color: var(--primary-dark); }
-    .icon-peach { background: var(--accent-peach-light); color: #D95B38; }
-    .icon-sky { background: var(--accent-sky-light); color: #267DA9; }
-    .icon-sun { background: var(--accent-sun-light); color: #B87B0E; }
-    .icon-lavender { background: var(--accent-lavender-light); color: #6746B5; }
-
-    .section-header h2 {
-      font-size: 1.55rem;
-    }
-
-    .section-header p {
-      font-size: 0.92rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Grids */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-    }
-
-    .subcard {
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .subcard:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
-    }
-
-    .subcard h3 {
-      font-size: 1.08rem;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .subcard p, .subcard li {
-      font-size: 0.92rem;
-      color: #444B52;
-    }
-
-    ul.clean-list {
-      padding-left: 18px;
-      margin-top: 6px;
-    }
-
-    ul.clean-list li {
-      margin-bottom: 6px;
-    }
-
-    /* Badges & Tags */
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
-
-    .badge-p0 { background: #FFE2DC; color: #C0392B; }
-    .badge-p1 { background: #FEF2D6; color: #B9770E; }
-    .badge-p2 { background: #E3F4EC; color: #1E8449; }
-    .badge-info { background: var(--accent-sky-light); color: #216E96; }
-
-    /* Camera Interactive Switcher */
-    .cam-switcher {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .cam-btn {
-      border: 2px solid var(--border);
-      background: #fff;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 0.9rem;
-      cursor: pointer;
-      color: var(--text-muted);
-      transition: all 0.2s ease;
-    }
-
-    .cam-btn.active {
-      border-color: var(--primary);
-      background: var(--primary-light);
-      color: var(--primary-dark);
-    }
-
-    .cam-panel {
-      display: none;
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .cam-panel.active {
-      display: block;
-    }
-
-    /* Core Loop Visual Diagram */
-    .loop-container {
-      background: linear-gradient(180deg, #FBF8F1 0%, #F4EFE3 100%);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px;
-      margin-bottom: 22px;
-    }
-
-    .loop-steps {
-      display: flex;
-      align-items: stretch;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .loop-node {
-      flex: 1;
-      min-width: 165px;
-      background: #fff;
-      border-radius: 16px;
-      padding: 16px;
-      border: 2px solid transparent;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-      position: relative;
-      text-align: center;
-    }
-
-    .loop-node.n1 { border-color: #4CAF82; }
-    .loop-node.n2 { border-color: #F4B942; }
-    .loop-node.n3 { border-color: #58B4E3; }
-    .loop-node.n4 { border-color: #FF8E6E; }
-    .loop-node.n5 { border-color: #9B7EDE; }
-
-    .loop-step-num {
-      display: inline-block;
-      width: 28px;
-      height: 28px;
-      line-height: 28px;
-      border-radius: 50%;
-      font-weight: 900;
-      font-size: 0.85rem;
-      color: #fff;
-      margin-bottom: 8px;
-    }
-
-    .n1 .loop-step-num { background: #4CAF82; }
-    .n2 .loop-step-num { background: #F4B942; }
-    .n3 .loop-step-num { background: #58B4E3; }
-    .n4 .loop-step-num { background: #FF8E6E; }
-    .n5 .loop-step-num { background: #9B7EDE; }
-
-    .loop-node h4 {
-      font-size: 0.98rem;
-      margin-bottom: 6px;
-    }
-
-    .loop-node p {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    /* Stat Cards */
-    .stat-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .stat-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .stat-title {
-      font-weight: 800;
-      font-size: 1.05rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .stat-bar-bg {
-      height: 10px;
-      background: var(--bg-soft);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .stat-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-    }
-
-    /* Tables */
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      margin-top: 12px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-      background: #fff;
-    }
-
-    thead {
-      background: var(--bg-soft);
-    }
-
-    th {
-      text-align: left;
-      padding: 13px 16px;
-      font-weight: 800;
-      color: #24292E;
-      border-bottom: 2px solid var(--border);
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 13px 16px;
-      border-bottom: 1px solid #F0EAE0;
-      vertical-align: top;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    tr:hover td {
-      background: #FCF9F2;
-    }
-
-    /* Callout Box */
-    .callout {
-      background: var(--primary-light);
-      border-left: 5px solid var(--primary);
-      border-radius: 12px;
-      padding: 16px 20px;
-      margin-top: 18px;
-      font-size: 0.92rem;
-    }
-
-    .callout.warn {
-      background: var(--accent-sun-light);
-      border-left-color: var(--accent-sun);
-    }
-
-    /* Timeline / Roadmap */
-    .timeline {
-      position: relative;
-      padding-left: 28px;
-      margin-top: 18px;
-    }
-
-    .timeline::before {
-      content: "";
-      position: absolute;
-      left: 9px;
-      top: 6px;
-      bottom: 6px;
-      width: 3px;
-      background: var(--border);
-      border-radius: 4px;
-    }
-
-    .timeline-item {
-      position: relative;
-      margin-bottom: 22px;
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 22px;
-    }
-
-    .timeline-item::before {
-      content: "";
-      position: absolute;
-      left: -25px;
-      top: 22px;
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: var(--primary);
-      border: 3px solid #fff;
-      box-shadow: 0 0 0 2px var(--primary);
-    }
-
-    .timeline-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .timeline-duration {
-      background: var(--accent-sky-light);
-      color: #216E96;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-    }
-
-    /* Interactive Stat Simulator */
-    .sim-box {
-      background: var(--bg-soft);
-      border-radius: 16px;
-      padding: 20px;
-      margin-top: 20px;
-      border: 1px solid var(--border);
-    }
-
-    .sim-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .sim-btn {
-      background: #fff;
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .sim-btn:hover {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .sim-log {
-      margin-top: 12px;
-      font-size: 0.86rem;
-      color: var(--primary-dark);
-      font-weight: 700;
-      min-height: 22px;
-    }
-
-    /* Responsive */
-    @media (max-width: 1024px) {
-      .layout {
-        flex-direction: column;
-      }
-      .sidebar {
-        position: static;
-        width: 100%;
-        height: auto;
-      }
-      .grid-3, .grid-4 {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 680px) {
-      .layout { padding: 14px; }
-      .hero { padding: 26px 22px; }
-      .hero h1 { font-size: 1.75rem; }
-      .section { padding: 22px 18px; }
-      .grid-2, .grid-3, .grid-4 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media print {
-      .sidebar, .sim-box { display: none; }
-      .layout { display: block; padding: 0; }
-      .section { break-inside: avoid; box-shadow: none; }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sunnyvale Life 3D — Cute Open-World Life Sim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Quicksand:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --glass: rgba(255, 251, 244, 0.78);
+    --glass-strong: rgba(255, 251, 244, 0.92);
+    --border: rgba(255, 255, 255, 0.85);
+    --shadow: 0 8px 28px rgba(72, 58, 38, 0.14);
+    --text: #3B342E;
+    --muted: #7A6E64;
+    --green: #58B884;
+    --peach: #FF8E6E;
+    --sky: #5BB6E5;
+    --sun: #F4B942;
+    --pink: #F28BB2;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: 'Nunito', sans-serif;
+    color: var(--text);
+    background: #87CEEB;
+  }
+  #game-canvas {
+    display: block; width: 100vw; height: 100vh;
+    cursor: crosshair;
+  }
+
+  /* Glassmorphism utility */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+  }
+
+  /* HUD Layout */
+  #hud {
+    position: fixed; inset: 0; pointer-events: none; z-index: 10;
+  }
+  .hud-interactive { pointer-events: auto; }
+
+  /* Top Left: Time, Weather, Rumor */
+  .top-left {
+    position: absolute; top: 16px; left: 16px;
+    display: flex; flex-direction: column; gap: 10px; max-width: 310px;
+  }
+  .time-card {
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .weather-icon {
+    font-size: 28px; width: 44px; height: 44px;
+    background: rgba(255,255,255,0.75); border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .weather-icon:hover { transform: scale(1.08); }
+  .time-info .day-line {
+    font-family: 'Quicksand', sans-serif; font-size: 0.85rem;
+    font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .time-info .clock-line {
+    font-size: 1.35rem; font-weight: 900; line-height: 1.1;
+  }
+  .rumor-card {
+    padding: 9px 14px; font-size: 0.82rem; font-weight: 800;
+    color: #7E4E18; background: rgba(255, 245, 218, 0.86);
+    border-color: rgba(244, 185, 66, 0.65);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .quest-card {
+    padding: 9px 14px; font-size: 0.82rem; font-weight: 800;
+    color: #216384; background: rgba(235, 248, 255, 0.88);
+    border-color: rgba(91, 182, 229, 0.7);
+    display: none;
+  }
+
+  /* Top Right: Money & Stats */
+  .top-right {
+    position: absolute; top: 16px; right: 16px;
+    display: flex; flex-direction: column; gap: 10px; align-items: flex-end;
+  }
+  .top-actions {
+    display: flex; gap: 8px; align-items: center;
+  }
+  .money-pill {
+    padding: 8px 16px; font-weight: 900; font-size: 1.05rem;
+    color: #9A6106; display: flex; align-items: center; gap: 6px;
+  }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 13px; border: 1.5px solid var(--border);
+    background: var(--glass); backdrop-filter: blur(10px);
+    font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow); transition: all 0.15s;
+  }
+  .icon-btn:hover { transform: translateY(-2px); background: #fff; }
+  .stats-card {
+    padding: 12px 15px; width: 225px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .stat-row { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 800; }
+  .stat-label { width: 22px; text-align: center; font-size: 0.95rem; }
+  .stat-bar {
+    flex: 1; height: 10px; background: rgba(59,52,46,0.12);
+    border-radius: 999px; overflow: hidden;
+  }
+  .stat-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+  .fill-stamina { background: linear-gradient(90deg, #4CAF82, #7AD6A3); }
+  .fill-hunger { background: linear-gradient(90deg, #F4A942, #FFD073); }
+  .fill-happy { background: linear-gradient(90deg, #F27CA8, #FFA6C9); }
+  .stat-num { width: 32px; text-align: right; font-size: 0.76rem; color: var(--muted); }
+
+  /* Controls Mini Guide (Bottom Left) */
+  .controls-card {
+    position: absolute; bottom: 18px; left: 16px;
+    padding: 11px 14px; font-size: 0.76rem; line-height: 1.55; max-width: 245px;
+  }
+  .controls-card b {
+    display: inline-block; background: rgba(255,255,255,0.85);
+    border: 1px solid rgba(0,0,0,0.08); border-radius: 6px;
+    padding: 0 5px; font-size: 0.72rem; margin-right: 2px; color: #2E2722;
+  }
+
+  /* Mode Indicator & Build Bar */
+  .mode-badge {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+    padding: 7px 16px; font-size: 0.83rem; font-weight: 800;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .build-bar {
+    position: absolute; bottom: 96px; left: 50%; transform: translateX(-50%);
+    padding: 10px 14px; display: none; gap: 8px; align-items: center;
+  }
+  .build-bar.active { display: flex; }
+  .build-item {
+    padding: 6px 10px; border-radius: 12px; border: 2px solid transparent;
+    background: rgba(255,255,255,0.65); cursor: pointer; font-size: 0.78rem; font-weight: 800;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; transition: all 0.15s;
+  }
+  .build-item.active {
+    border-color: var(--green); background: #E9F9F0; transform: translateY(-3px);
+  }
+  .build-help {
+    font-size: 0.73rem; color: var(--muted); padding-left: 8px;
+    border-left: 1.5px solid rgba(0,0,0,0.1); max-width: 155px; line-height: 1.35;
+  }
+
+  /* Bottom Center: Hotbar */
+  .hotbar {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    padding: 8px; display: flex; gap: 6px;
+  }
+  .slot {
+    width: 58px; height: 58px; border-radius: 14px;
+    background: rgba(255,255,255,0.65); border: 2px solid rgba(255,255,255,0.9);
+    position: relative; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .slot.active {
+    border-color: var(--peach); background: #FFF5F0;
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 6px 14px rgba(255, 142, 110, 0.28);
+  }
+  .slot-key {
+    position: absolute; top: 3px; left: 5px; font-size: 0.65rem;
+    font-weight: 900; color: var(--muted);
+  }
+  .slot-icon { font-size: 1.45rem; line-height: 1; }
+  .slot-name {
+    font-size: 0.6rem; font-weight: 800; color: var(--text);
+    max-width: 52px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    margin-top: 2px;
+  }
+  .slot-count {
+    position: absolute; bottom: 2px; right: 5px; font-size: 0.68rem;
+    font-weight: 900; color: #358A63; background: rgba(255,255,255,0.85);
+    padding: 0 4px; border-radius: 6px;
+  }
+
+  /* Crosshair & Interaction Prompt */
+  #crosshair {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px solid rgba(59, 52, 46, 0.6);
+    pointer-events: none; z-index: 9; transition: transform 0.12s;
+  }
+  #interact-prompt {
+    position: fixed; bottom: 168px; left: 50%; transform: translateX(-50%);
+    padding: 9px 18px; font-size: 0.9rem; font-weight: 800;
+    display: none; align-items: center; gap: 8px; z-index: 12;
+    animation: popIn 0.16s ease;
+  }
+  #interact-prompt .key-cap {
+    background: var(--peach); color: #fff; padding: 2px 8px;
+    border-radius: 8px; font-weight: 900; font-size: 0.82rem;
+  }
+
+  /* Toast Notifications */
+  #toast-container {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; gap: 8px; align-items: center;
+    pointer-events: none; z-index: 30;
+  }
+  .toast {
+    padding: 9px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 800;
+    background: var(--glass-strong); border: 1.5px solid #fff;
+    box-shadow: var(--shadow); animation: slideDown 0.25s ease;
+  }
+
+  /* Fishing Minigame Bar */
+  #fishing-ui {
+    position: fixed; top: 58%; left: 50%; transform: translateX(-50%);
+    padding: 14px 20px; width: 290px; display: none; text-align: center; z-index: 15;
+  }
+  .fish-track {
+    height: 16px; background: #DCEFF8; border-radius: 999px;
+    position: relative; margin: 10px 0 6px; overflow: hidden; border: 1.5px solid #fff;
+  }
+  .fish-zone {
+    position: absolute; top: 0; bottom: 0; left: 38%; width: 24%;
+    background: rgba(88, 184, 132, 0.55); border-left: 2px solid #358A63; border-right: 2px solid #358A63;
+  }
+  .fish-marker {
+    position: absolute; top: 1px; bottom: 1px; width: 10px;
+    background: #FF6E52; border-radius: 6px; left: 0%;
+  }
+
+  /* Modals (Shop, Market, Dialogue, Start) */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(45, 38, 30, 0.38);
+    backdrop-filter: blur(6px); display: none;
+    align-items: center; justify-content: center; z-index: 40; pointer-events: auto;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--glass-strong); border: 2px solid #fff;
+    border-radius: 26px; padding: 26px 28px; width: min(560px, 92vw);
+    max-height: 84vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px dashed rgba(0,0,0,0.08);
+  }
+  .modal-header h2 { font-family: 'Quicksand', sans-serif; font-size: 1.35rem; }
+  .close-btn {
+    border: none; background: #FFE7DF; color: #C94D2B; width: 34px; height: 34px;
+    border-radius: 12px; font-weight: 900; font-size: 1rem; cursor: pointer;
+  }
+  .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .shop-item {
+    background: #fff; border: 1.5px solid #EFE7DA; border-radius: 16px;
+    padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .shop-item h4 { font-size: 0.9rem; margin-bottom: 2px; }
+  .shop-item p { font-size: 0.75rem; color: var(--muted); }
+  .btn {
+    border: none; border-radius: 12px; padding: 8px 14px; font-family: inherit;
+    font-weight: 800; font-size: 0.84rem; cursor: pointer; transition: transform 0.12s;
+  }
+  .btn:hover { transform: scale(1.04); }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-peach { background: var(--peach); color: #fff; }
+  .btn-sky { background: var(--sky); color: #fff; }
+
+  /* Start Screen */
+  #start-screen {
+    position: fixed; inset: 0; z-index: 50;
+    background: linear-gradient(135deg, rgba(88,184,132,0.88), rgba(91,182,229,0.88), rgba(244,185,66,0.85));
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .start-card {
+    background: rgba(255, 251, 244, 0.94); border: 3px solid #fff;
+    border-radius: 30px; padding: 34px 36px; max-width: 580px; text-align: center;
+    box-shadow: 0 24px 60px rgba(45, 55, 45, 0.25);
+  }
+  .start-card h1 {
+    font-family: 'Quicksand', sans-serif; font-size: 2.1rem; color: #2E3A32; margin-bottom: 8px;
+  }
+  .start-card p { font-size: 0.95rem; color: var(--muted); margin-bottom: 18px; line-height: 1.6; }
+  .feature-chips {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 22px;
+  }
+  .chip {
+    background: #fff; border: 1.5px solid #EAE0D0; padding: 5px 12px;
+    border-radius: 999px; font-size: 0.78rem; font-weight: 800; color: #4A4038;
+  }
+  .start-btn {
+    background: linear-gradient(135deg, #4CAF82, #58B4E3); color: #fff;
+    border: none; border-radius: 18px; padding: 14px 36px; font-family: inherit;
+    font-size: 1.1rem; font-weight: 900; cursor: pointer;
+    box-shadow: 0 10px 24px rgba(76, 175, 130, 0.35); transition: transform 0.15s;
+  }
+  .start-btn:hover { transform: translateY(-2px) scale(1.03); }
+
+  /* Floating 2D World Labels (NPC Speech / Pet Mood) */
+  #world-labels {
+    position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 8;
+  }
+  .world-tag {
+    position: absolute; transform: translate(-50%, -100%);
+    background: rgba(255,255,255,0.88); border: 1.5px solid #fff;
+    padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1); white-space: nowrap;
+  }
+
+  /* Fade overlay for sleeping */
+  #sleep-fade {
+    position: fixed; inset: 0; background: #1B2036; opacity: 0;
+    pointer-events: none; z-index: 45; transition: opacity 0.6s ease;
+    display: flex; align-items: center; justify-content: center; color: #fff;
+    font-family: 'Quicksand', sans-serif; font-size: 1.6rem; font-weight: 700;
+  }
+
+  @keyframes popIn { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
 </head>
 <body>
 
-<div class="layout">
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">🏡</div>
-      <div class="brand-text">
-        <h2>Sunnyvale Life</h2>
-        <span>GDD &amp; Prototype v1.0</span>
+<canvas id="game-canvas"></canvas>
+<div id="world-labels"></div>
+<div id="crosshair"></div>
+
+<!-- HUD -->
+<div id="hud">
+  <!-- Top Left -->
+  <div class="top-left">
+    <div class="glass time-card hud-interactive">
+      <div class="weather-icon" id="weather-btn" title="Nhấn để đổi thời tiết (Nắng / Mưa / Gió lá bay)">☀️</div>
+      <div class="time-info">
+        <div class="day-line" id="day-text">Ngày 1 • Mùa Xuân</div>
+        <div class="clock-line" id="clock-text">08:00</div>
       </div>
     </div>
-
-    <div class="nav-group">
-      <div class="nav-label">Thiết kế Tổng thể</div>
-      <a class="nav-link active" href="#vision">🎨 Đồ họa &amp; Góc nhìn</a>
-      <a class="nav-link" href="#world">🗺️ Thế giới &amp; Bản đồ</a>
-      <a class="nav-link" href="#mechanics">⚙️ Cơ chế Gameplay</a>
+    <div class="glass rumor-card" id="rumor-banner">
+      <span>📢</span><span id="rumor-text">Tin đồn: Hôm nay trời đẹp, nông sản đắt khách!</span>
     </div>
-
-    <div class="nav-group">
-      <div class="nav-label">Cấu trúc Cốt lõi</div>
-      <a class="nav-link" href="#core-loop">🔄 1. Vòng lặp Chính</a>
-      <a class="nav-link" href="#stats">📊 2. Hệ thống Chỉ số</a>
-      <a class="nav-link" href="#mvp">🚀 3. Danh sách MVP</a>
-      <a class="nav-link" href="#engine">🛠️ 4. Engine &amp; Lộ trình</a>
+    <div class="glass quest-card" id="quest-banner">
+      🛵 Giao hàng: Đem gói bánh tới cho <span id="quest-target">Linh</span> (+150 Xu)
     </div>
+  </div>
 
-    <div class="sidebar-footer">
-      Tài liệu Thiết kế Game<br/>
-      <strong>Open-World 3D Cute Life Sim</strong>
+  <!-- Top Center Mode -->
+  <div class="glass mode-badge" id="mode-badge">
+    <span id="cam-label">🎥 Góc nhìn: TPS</span>
+    <span>•</span>
+    <span id="state-label">🚶 Đang đi bộ</span>
+  </div>
+
+  <!-- Top Right -->
+  <div class="top-right">
+    <div class="top-actions hud-interactive">
+      <div class="glass money-pill">🪙 <span id="money-text">500</span> Xu</div>
+      <button class="icon-btn" id="mute-btn" title="Bật/Tắt âm thanh [M]">🔊</button>
+      <button class="icon-btn" id="help-btn" title="Hướng dẫn nhanh">❓</button>
     </div>
-  </aside>
-
-  <!-- MAIN CONTENT -->
-  <main class="main">
-    <!-- HERO -->
-    <header class="hero">
-      <span class="hero-badge">Game Design Document • Prototype Blueprint</span>
-      <h1>Sunnyvale Life — Mô Phỏng Đời Sống Thế Giới Mở 3D Cute</h1>
-      <p>
-        Tựa game mô phỏng đời sống thế giới mở kết hợp sự ấm áp, chữa lành của <em>Animal Crossing</em>, chiều sâu nông trại của <em>Stardew Valley</em> và nhịp sống đô thị hiện đại — nơi người chơi tự do xây dựng tổ ấm, làm nông, khởi nghiệp và gắn kết cộng đồng trong thế giới 3D bo tròn tươi sáng.
-      </p>
-      <div class="meta-pills">
-        <span class="meta-pill">🎮 Thể loại: Open-World Life Sim / Cozy Sandbox</span>
-        <span class="meta-pill">👁️ Góc nhìn: TPS &amp; FPS linh hoạt</span>
-        <span class="meta-pill">🎨 Phong cách: 3D Stylized / Chibi Cute</span>
-        <span class="meta-pill">💻 Nền tảng mục tiêu: PC (Steam) → Switch / Console</span>
+    <div class="glass stats-card">
+      <div class="stat-row">
+        <span class="stat-label" title="Thể lực">⚡</span>
+        <div class="stat-bar"><div class="stat-fill fill-stamina" id="bar-stamina" style="width:100%"></div></div>
+        <span class="stat-num" id="num-stamina">100</span>
       </div>
-    </header>
-
-    <!-- SECTION 1: ART & CAMERA -->
-    <section class="section" id="vision">
-      <div class="section-header">
-        <div class="section-icon icon-peach">🎨</div>
-        <div>
-          <h2>Đồ họa, Môi trường &amp; Hệ thống Góc nhìn</h2>
-          <p>Định hướng nghệ thuật thân thiện, giàu sức sống cùng cơ chế chuyển đổi camera mượt mà.</p>
-        </div>
+      <div class="stat-row">
+        <span class="stat-label" title="Độ no">🥐</span>
+        <div class="stat-bar"><div class="stat-fill fill-hunger" id="bar-hunger" style="width:90%"></div></div>
+        <span class="stat-num" id="num-hunger">90</span>
       </div>
-
-      <div class="grid-2" style="margin-bottom: 22px;">
-        <div class="subcard">
-          <h3>✨ Phong cách 3D Stylized / Cute</h3>
-          <ul class="clean-list">
-            <li><strong>Tỷ lệ nhân vật:</strong> Chibi 1:2.5 hoặc 1:3 (đầu hơi lớn, tay chân bo tròn, biểu cảm khuôn mặt linh hoạt qua hệ thống mắt/miệng 2D decal trên nền 3D).</li>
-            <li><strong>Bảng màu (Color Palette):</strong> Tông pastel ấm áp, độ bão hòa vừa phải (xanh lá non, vàng nắng, kem sữa, xanh dương trời) giúp chơi lâu không mỏi mắt.</li>
-            <li><strong>Shader &amp; Vật liệu:</strong> Dùng Cel-shading mềm (Soft Toon Shader) kết hợp Rim Light (ánh sáng viền) để vật thể nổi khối dễ thương như đồ chơi gỗ/đất sét mịn.</li>
-          </ul>
-        </div>
-        <div class="subcard">
-          <h3>🌤️ Chu kỳ Ngày/Đêm &amp; Thời tiết Động</h3>
-          <ul class="clean-list">
-            <li><strong>Chu kỳ thời gian:</strong> 1 ngày trong game = 24 phút thực tế (1 giờ game = 1 phút thực). Ánh sáng chuyển mượt: Bình minh hồng → Trưa trong trẻo → Hoàng hôn cam → Đêm xanh tím với đèn đường tự bật.</li>
-            <li><strong>4 trạng thái thời tiết:</strong> Nắng đẹp (tăng tốc độ vui vẻ), Mưa rào (tự động tưới cây, xuất hiện cá hiếm), Tuyết rơi mùa đông (phủ trắng mái nhà, NPC mặc áo khoác), Gió lớn (cánh hoa/lá bay theo hướng gió).</li>
-            <li><strong>Âm thanh môi trường (Ambience):</strong> Chim hót buổi sáng, tiếng sóng biển, tiếng mưa rơi trên mái tôn/kính khi ở trong nhà.</li>
-          </ul>
-        </div>
+      <div class="stat-row">
+        <span class="stat-label" title="Niềm vui">💖</span>
+        <div class="stat-bar"><div class="stat-fill fill-happy" id="bar-happy" style="width:85%"></div></div>
+        <span class="stat-num" id="num-happy">85</span>
       </div>
+    </div>
+  </div>
 
-      <h3 style="margin-bottom: 12px;">👁️ Cơ chế Chuyển đổi Góc nhìn Linh hoạt (Nhấn phím <code>V</code> hoặc cuộn chuột)</h3>
-      <div class="cam-switcher">
-        <button class="cam-btn active" onclick="switchCam('tps', this)">🏃 Góc nhìn thứ ba (TPS — Mặc định)</button>
-        <button class="cam-btn" onclick="switchCam('fps', this)">🏠 Góc nhìn thứ nhất (FPS — Nhập vai)</button>
-      </div>
+  <!-- Controls Mini Guide -->
+  <div class="glass controls-card" id="controls-card">
+    <div><b>WASD</b> Di chuyển • <b>Space</b> Nhảy • <b>Shift</b> Chạy</div>
+    <div><b>Chuột</b> Xoay góc nhìn (Click màn hình)</div>
+    <div><b>V</b> Đổi TPS / FPS • <b>E</b> Tương tác • <b>Chuột trái</b> Dùng đồ</div>
+    <div><b>B</b> Xây dựng • <b>F</b> Lái xe ga • <b>H</b> Còi xe • <b>1-9</b> Túi đồ</div>
+  </div>
 
-      <div id="cam-tps" class="cam-panel active">
-        <div class="grid-2">
-          <div>
-            <strong>Ứng dụng tối ưu:</strong>
-            <ul class="clean-list">
-              <li>Khám phá thành phố, lái xe đạp/ô tô, ngắm nhìn toàn cảnh nhân vật và trang phục.</li>
-              <li>Làm nông diện rộng (cày đất, gieo hạt, thu hoạch theo lưới ô vuông dễ căn chỉnh).</li>
-              <li>Tương tác xã hội, tham gia lễ hội và chụp ảnh kỷ niệm.</li>
-            </ul>
-          </div>
-          <div>
-            <strong>Thiết lập kỹ thuật:</strong>
-            <ul class="clean-list">
-              <li>Camera đặt phía sau-trên nhân vật (góc nghiêng nhẹ 25°–35°), hỗ trợ xoay 360° tự do.</li>
-              <li>Tự động xử lý va chạm tường (Camera Collision) và làm mờ vật cản (Dither Transparency) khi đi qua tán cây.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
+  <!-- Interact Prompt -->
+  <div class="glass" id="interact-prompt">
+    <span class="key-cap">E</span><span id="interact-text">Tương tác</span>
+  </div>
 
-      <div id="cam-fps" class="cam-panel">
-        <div class="grid-2">
-          <div>
-            <strong>Ứng dụng tối ưu:</strong>
-            <ul class="clean-list">
-              <li><strong>Trang trí nội thất &amp; Xây nhà:</strong> Căn chỉnh từng khung tranh, chậu cây, đèn bàn ở khoảng cách gần.</li>
-              <li><strong>Nấu ăn &amp; Pha chế:</strong> Tăng tính nhập vai khi đứng quầy bar quán cà phê hoặc bếp tiệm bánh.</li>
-              <li><strong>Tham quan trong nhà / Siêu thị:</strong> Ngắm chi tiết gian hàng và trò chuyện trực diện với NPC.</li>
-            </ul>
-          </div>
-          <div>
-            <strong>Thiết lập kỹ thuật:</strong>
-            <ul class="clean-list">
-              <li>Chuyển đổi mượt (Smooth Blend 0.35s) ẩn mesh đầu nhân vật, chỉ hiển thị mô hình hai tay cầm dụng cụ/đồ vật.</li>
-              <li>Bật tâm ngắm chấm tròn nhỏ (Reticle) tự đổi biểu tượng theo vật thể tương tác (bàn tay, búa, muỗng, trò chuyện).</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
+  <!-- Fishing UI -->
+  <div class="glass" id="fishing-ui">
+    <div style="font-weight:900; font-size:0.92rem;">🎣 Cá đang cắn câu! Nhấn <b>[Click / Space]</b> trúng vùng xanh!</div>
+    <div class="fish-track">
+      <div class="fish-zone"></div>
+      <div class="fish-marker" id="fish-marker"></div>
+    </div>
+    <div style="font-size:0.75rem; color:var(--muted);">Nhấn [E] để hủy câu</div>
+  </div>
 
-    <!-- SECTION 2: WORLD & MAP -->
-    <section class="section" id="world">
-      <div class="section-header">
-        <div class="section-icon icon-sky">🗺️</div>
-        <div>
-          <h2>Thiết kế Thế giới Mở &amp; Hệ thống NPC Sống động</h2>
-          <p>Bản đồ liền mạch (Seamless Open World) kết hợp hài hòa giữa đô thị hiện đại và vùng ngoại ô yên bình.</p>
-        </div>
-      </div>
+  <!-- Build Mode Toolbar -->
+  <div class="glass build-bar hud-interactive" id="build-bar">
+    <!-- Populated by JS -->
+  </div>
 
-      <div class="grid-3" style="margin-bottom: 20px;">
-        <div class="subcard">
-          <h3>🏙️ 1. Khu Trung tâm Thành phố</h3>
-          <p>Trung tâm thương mại (mua nội thất, quần áo), siêu thị nguyên liệu, quán cà phê, tiệm bánh, quảng trường tổ chức lễ hội và trạm xe buýt trung tâm.</p>
-        </div>
-        <div class="subcard">
-          <h3>🏘️ 2. Khu Dân cư &amp; Công viên</h3>
-          <p>Nhà riêng của các NPC, công viên trung tâm có hồ nước, khu vui chơi thú cưng, trường học/thư viện và đường dạo bộ rợp bóng cây.</p>
-        </div>
-        <div class="subcard">
-          <h3>🌾 3. Ngoại ô &amp; Nông trại</h3>
-          <p>Quỹ đất rộng rãi dành cho người chơi xây nhà, quy hoạch ruộng vườn, chuồng trại; gần rừng thông (chặt gỗ, hái nấm) và hang mỏ (đào khoáng sản).</p>
-        </div>
-        <div class="subcard">
-          <h3>🏖️ 4. Bãi biển &amp; Bến cảng</h3>
-          <p>Bãi cát trắng, cầu tàu câu cá nước mặn, hải đăng, quán kem ven biển và khu vực chợ đêm cuối tuần.</p>
-        </div>
-        <div class="subcard">
-          <h3>🛣️ 5. Hạ tầng Giao thông</h3>
-          <p>Đường nhựa phân làn cho xe máy/ô tô, vỉa hè cho người đi bộ, tuyến xe buýt chạy vòng quanh bản đồ với 6 điểm dừng cố định.</p>
-        </div>
-        <div class="subcard">
-          <h3>🤖 6. Hệ thống Lịch trình NPC</h3>
-          <p>Mỗi NPC có khung thời gian riêng (VD: 7h ăn sáng → 8h mở tiệm → 12h ăn trưa ở công viên → 18h dạo phố → 22h về ngủ) và tự thay đổi hành vi khi trời mưa hoặc có lễ hội.</p>
-        </div>
-      </div>
+  <!-- Hotbar -->
+  <div class="glass hotbar hud-interactive" id="hotbar">
+    <!-- Populated by JS -->
+  </div>
+</div>
 
-      <div class="callout">
-        <strong>💡 Giải pháp tối ưu bản đồ liền mạch:</strong> Sử dụng kỹ thuật <strong>World Partition / Additive Scene Streaming</strong> (chỉ tải chi tiết nội thất bên trong tòa nhà khi người chơi lại gần hoặc bước qua cửa tự động) giúp thế giới rộng nhưng vẫn mượt mà 60 FPS trên máy cấu hình tầm trung.
-      </div>
-    </section>
+<!-- Toasts -->
+<div id="toast-container"></div>
 
-    <!-- SECTION 3: CORE MECHANICS -->
-    <section class="section" id="mechanics">
-      <div class="section-header">
-        <div class="section-icon icon-green">⚙️</div>
-        <div>
-          <h2>Hệ thống Cơ chế Gameplay Cốt lõi</h2>
-          <p>5 trụ cột hoạt động giúp người chơi tự do định hình phong cách sống yêu thích.</p>
-        </div>
-      </div>
+<!-- Sleep Transition -->
+<div id="sleep-fade">🌙 Chúc ngủ ngon... Sang ngày mới tươi đẹp!</div>
 
-      <div class="grid-2">
-        <div class="subcard">
-          <h3>🏗️ Xây dựng &amp; Trang trí Tự do</h3>
-          <ul class="clean-list">
-            <li><strong>Kiến trúc mô-đun (Modular Building):</strong> Đặt nền móng, kéo dựng tường, lắp cửa sổ, chọn kiểu mái ngói, sơn màu và lát sàn theo hệ lưới (Grid-snapping) có thể tắt/bật để đặt tự do.</li>
-            <li><strong>Nội thất &amp; Sân vườn:</strong> Hơn 300+ món đồ trang trí tương tác được (ngồi ghế, bật đèn, mở TV, nấu bếp), trồng hàng rào, làm hồ cá koi và lối đi lát đá.</li>
-          </ul>
-        </div>
-        <div class="subcard">
-          <h3>🌱 Nông nghiệp, Chăn nuôi &amp; Thú cưng</h3>
-          <ul class="clean-list">
-            <li><strong>Trồng trọt 4 mùa:</strong> Xuân (dâu, cải), Hạ (dưa hấu, cà chua), Thu (bí ngô, khoai), Đông (cây nhà kính). Quy trình: Cày đất → Gieo hạt → Tưới nước/Bón phân → Thu hoạch (có phân hạng Thường / Bạc / Vàng).</li>
-            <li><strong>Chăn nuôi &amp; Thú cưng:</strong> Nuôi gà (trứng), bò (sữa), cừu (len), heo (nấm truffle). Nhận nuôi chó/mèo có thể dắt đi dạo, chơi ném bóng và giúp giảm căng thẳng.</li>
-          </ul>
-        </div>
-        <div class="subcard">
-          <h3>💼 Kinh tế, Nghề nghiệp &amp; Khởi nghiệp</h3>
-          <ul class="clean-list">
-            <li><strong>Nghề làm thêm (Active Jobs):</strong> Shipper giao hàng bằng xe máy/đạp, phục vụ quán cà phê, câu cá, đào khoáng sản chế tác.</li>
-            <li><strong>Kinh doanh tự chủ:</strong> Thuê mặt bằng mở tiệm bánh/quán cà phê (tự chọn menu, pha chế minigame, thuê NPC phụ bếp) hoặc bán nông sản tại Chợ Nông sản cuối tuần với giá biến động theo cung-cầu.</li>
-          </ul>
-        </div>
-        <div class="subcard">
-          <h3>💖 Xã hội, Lễ hội &amp; Phương tiện</h3>
-          <ul class="clean-list">
-            <li><strong>Mối quan hệ NPC:</strong> 10 cấp độ tim thông qua trò chuyện, hoàn thành nhờ vả, tặng quà đúng sở thích → Hẹn hò → Kết hôn &amp; dọn về sống chung.</li>
-            <li><strong>Lễ hội theo mùa:</strong> Lễ hội Hoa Anh Đào (Xuân), Pháo hoa Bãi biển (Hạ), Chợ Thu hoạch (Thu), Đêm Giáng sinh Tuyết trắng (Đông).</li>
-            <li><strong>Di chuyển đa dạng:</strong> Đi bộ → Xe đạp → Xe máy → Ô tô (có cốp chứa hàng lớn) và Xe buýt công cộng (giá rẻ, đi nhanh giữa các khu).</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+<!-- Modal Backdrop -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal-content"></div>
+</div>
 
-    <!-- OUTPUT 1: CORE LOOP -->
-    <section class="section" id="core-loop">
-      <div class="section-header">
-        <div class="section-icon icon-sun">🔄</div>
-        <div>
-          <h2>(1) Vòng lặp Gameplay Chính (Core Gameplay Loop)</h2>
-          <p>Thiết kế 3 tầng vòng lặp đan xen giúp người chơi luôn có mục tiêu ngắn hạn rõ ràng và động lực dài hạn bền vững.</p>
-        </div>
-      </div>
-
-      <div class="loop-container">
-        <h3 style="text-align: center; margin-bottom: 16px;">Sơ đồ Vòng lặp Cốt lõi Hằng ngày (Daily Core Loop)</h3>
-        <div class="loop-steps">
-          <div class="loop-node n1">
-            <span class="loop-step-num">1</span>
-            <h4>Thu thập &amp; Lao động</h4>
-            <p>Chăm sóc nông trại, thu hoạch, câu cá, đào mỏ hoặc làm nghề giao hàng / đứng quầy.</p>
-          </div>
-          <div class="loop-node n2">
-            <span class="loop-step-num">2</span>
-            <h4>Chế biến &amp; Kinh doanh</h4>
-            <p>Nấu ăn, làm bánh, ép sữa thành phô mai, mang ra chợ thành phố hoặc bán tại tiệm riêng.</p>
-          </div>
-          <div class="loop-node n3">
-            <span class="loop-step-num">3</span>
-            <h4>Kiếm tiền &amp; Uy tín</h4>
-            <p>Nhận Xu (Coins), điểm kỹ năng nghề nghiệp và điểm thân thiết với cư dân thành phố.</p>
-          </div>
-          <div class="loop-node n4">
-            <span class="loop-step-num">4</span>
-            <h4>Nâng cấp &amp; Sáng tạo</h4>
-            <p>Mở rộng đất, mua nội thất, xây nhà đẹp hơn, sắm xe mới, nâng cấp dụng cụ &amp; giống cây.</p>
-          </div>
-          <div class="loop-node n5">
-            <span class="loop-step-num">5</span>
-            <h4>Nghỉ ngơi &amp; Gắn kết</h4>
-            <p>Ăn uống, tặng quà NPC, chơi với thú cưng, đi ngủ để lưu game và bước sang ngày mới.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid-3">
-        <div class="subcard">
-          <h3>⏱️ Micro Loop (1 – 5 phút)</h3>
-          <p>Hành động tức thì có phản hồi thỏa mãn (Juice): Tưới nước → Cây nảy mầm lấp lánh; Giao đơn hàng đúng giờ → Nhận tiền tip; Đặt bàn ghế trong góc nhìn FPS → Nghe tiếng "cạch" vui tai.</p>
-        </div>
-        <div class="subcard">
-          <h3>☀️ Daily Loop (20 – 25 phút)</h3>
-          <p>Quản lý quỹ thời gian 06:00 – 24:00 và thanh Thể lực. Người chơi chọn lịch trình mỗi sáng (VD: sáng tưới cây, chiều vào thành phố bán hàng và tặng quà cho NPC, tối về trang trí nhà).</p>
-        </div>
-        <div class="subcard">
-          <h3>🗓️ Macro / Seasonal Loop (Nhiều giờ)</h3>
-          <p>Chuyển giao 4 mùa (mỗi mùa 28 ngày), mở khóa khu vực/cửa hàng mới, đạt mốc kết hôn, hoàn thiện bộ sưu tập cá/khoáng sản, và nâng cấp từ căn nhà gỗ nhỏ thành biệt thự nông trại + chuỗi tiệm cà phê.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- OUTPUT 2: CHARACTER STATS -->
-    <section class="section" id="stats">
-      <div class="section-header">
-        <div class="section-icon icon-lavender">📊</div>
-        <div>
-          <h2>(2) Hệ thống Chỉ số Nhân vật</h2>
-          <p>Cân bằng giữa tính mô phỏng đời sống chân thực và sự thư giãn (Cozy) — không gây áp lực "chết đói" quá gắt.</p>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <!-- Stamina -->
-        <div class="stat-card">
-          <div class="stat-top">
-            <span class="stat-title">⚡ Thể lực (Stamina / Energy)</span>
-            <span class="badge badge-p2" id="val-stamina">100 / 100</span>
-          </div>
-          <div class="stat-bar-bg">
-            <div class="stat-bar-fill" id="bar-stamina" style="width: 100%; background: #4CAF82;"></div>
-          </div>
-          <ul class="clean-list">
-            <li><strong>Tiêu hao:</strong> Cày đất (-4), tưới cây (-2), chặt gỗ/đào đá (-6), đạp xe đường dài (-1/phút).</li>
-            <li><strong>Phục hồi:</strong> Ngủ đủ giấc (hồi 100%), ăn thức ăn/uống cà phê, tắm bồn nước nóng.</li>
-            <li><strong>Khi về 0%:</strong> Nhân vật kiệt sức (ngất xỉu), được y tá/hàng xóm đưa về nhà ngủ đến sáng hôm sau (mất một khoản phí nhỏ hoặc khởi đầu ngày mới với 70% thể lực).</li>
-          </ul>
-        </div>
-
-        <!-- Hunger -->
-        <div class="stat-card">
-          <div class="stat-top">
-            <span class="stat-title">🥐 Độ no / Đói (Hunger)</span>
-            <span class="badge badge-p1" id="val-hunger">85 / 100</span>
-          </div>
-          <div class="stat-bar-bg">
-            <div class="stat-bar-fill" id="bar-hunger" style="width: 85%; background: #F4B942;"></div>
-          </div>
-          <ul class="clean-list">
-            <li><strong>Tiêu hao:</strong> Giảm dần tự nhiên theo thời gian (~4 điểm/giờ game) và giảm nhanh hơn khi lao động nặng.</li>
-            <li><strong>Phục hồi:</strong> Ăn nông sản tươi, tự nấu ăn tại bếp nhà hoặc ghé quán ăn/tiệm bánh trong thành phố.</li>
-            <li><strong>Trạng thái thưởng/phạt:</strong> No trên 80% (+10% tốc độ chạy); Dưới 20% (bụng kêu, mọi hành động tốn gấp 1.5 lần Thể lực — <em>không gây tử vong</em> để giữ chất Cozy).</li>
-          </ul>
-        </div>
-
-        <!-- Happiness -->
-        <div class="stat-card">
-          <div class="stat-top">
-            <span class="stat-title">😊 Vui vẻ / Tinh thần (Happiness)</span>
-            <span class="badge badge-info" id="val-happy">80 / 100</span>
-          </div>
-          <div class="stat-bar-bg">
-            <div class="stat-bar-fill" id="bar-happy" style="width: 80%; background: #58B4E3;"></div>
-          </div>
-          <ul class="clean-list">
-            <li><strong>Tăng lên:</strong> Vuốt ve thú cưng, trò chuyện NPC, sống trong ngôi nhà trang trí đẹp (điểm Decor), ăn món yêu thích, tham gia lễ hội.</li>
-            <li><strong>Giảm xuống:</strong> Làm việc quá khuya sau 23:00, dầm mưa không mang ô, để chuồng trại bẩn hoặc bị đói kéo dài.</li>
-            <li><strong>Ảnh hưởng:</strong> Trên 85% nhận buff <em>"Tràn đầy cảm hứng"</em> (+20% tỷ lệ thu hoạch nông sản hạng Vàng &amp; tăng điểm thân thiết NPC nhanh hơn).</li>
-          </ul>
-        </div>
-
-        <!-- Money -->
-        <div class="stat-card">
-          <div class="stat-top">
-            <span class="stat-title">💰 Tiền bạc (Sunny Coins)</span>
-            <span class="badge badge-p0" id="val-money">1,500 Xu</span>
-          </div>
-          <div class="stat-bar-bg">
-            <div class="stat-bar-fill" id="bar-money" style="width: 45%; background: #FF8E6E;"></div>
-          </div>
-          <ul class="clean-list">
-            <li><strong>Nguồn thu:</strong> Bán nông sản/chăn nuôi, giao hàng, bán bánh/cà phê tại cửa tiệm, câu cá/đào khoáng sản, hoàn thành bảng tin nhiệm vụ thành phố.</li>
-            <li><strong>Nguồn chi (Money Sinks):</strong> Mua hạt giống, con giống, nguyên liệu xây dựng, nội thất, quần áo, tiền xăng/vé xe buýt, mở rộng lô đất và thuê nhân viên.</li>
-            <li><strong>Cân bằng kinh tế:</strong> Áp dụng cơ chế giá nông sản thay đổi theo mùa &amp; sự kiện để khuyến khích đa dạng hóa nguồn thu.</li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Interactive Mini Simulator -->
-      <div class="sim-box">
-        <strong>🧪 Mô phỏng nhanh tương tác Chỉ số (Prototype Tester):</strong>
-        <div class="sim-controls">
-          <button class="sim-btn" onclick="simAction('farm')">🌾 Làm nông (-15 Thể lực, -10 No, +120 Xu)</button>
-          <button class="sim-btn" onclick="simAction('eat')">🍰 Ăn bánh tiệm (+25 Thể lực, +35 No, +10 Vui, -80 Xu)</button>
-          <button class="sim-btn" onclick="simAction('pet')">🐶 Chơi với thú cưng (-5 Thể lực, +18 Vui)</button>
-          <button class="sim-btn" onclick="simAction('deliver')">🛵 Chạy giao hàng (-20 Thể lực, -12 No, +250 Xu)</button>
-          <button class="sim-btn" onclick="simAction('sleep')">🛏️ Đi ngủ qua ngày (Hồi 100% Thể lực, -15 No)</button>
-        </div>
-        <div class="sim-log" id="sim-log">👉 Nhấn các nút trên để xem cách 4 chỉ số tương tác qua lại trong vòng lặp ngày.</div>
-      </div>
-    </section>
-
-    <!-- OUTPUT 3: MVP FEATURES -->
-    <section class="section" id="mvp">
-      <div class="section-header">
-        <div class="section-icon icon-peach">🚀</div>
-        <div>
-          <h2>(3) Danh sách Tính năng Ưu tiên cho Bản Thử nghiệm (MVP)</h2>
-          <p>Tập trung vào "Vertical Slice" (Lát cắt dọc hoàn chỉnh) có thể chơi thử trong 30–60 phút để kiểm chứng cảm giác chơi trước khi mở rộng quy mô.</p>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Mức ưu tiên</th>
-              <th>Nhóm tính năng</th>
-              <th>Phạm vi cụ thể cho bản MVP</th>
-              <th>Lý do ưu tiên / Mục tiêu kiểm chứng</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><span class="badge badge-p0">P0 — Bắt buộc</span></td>
-              <td><strong>Điều khiển &amp; Camera TPS/FPS</strong></td>
-              <td>Di chuyển 3D mượt mà (đi bộ, chạy, nhảy), chuyển đổi TPS ↔ FPS mượt, tương tác vật thể (Raycast + Prompt UI).</td>
-              <td>Đảm bảo "Game Feel" dễ thương, không gây chóng mặt khi chuyển góc nhìn.</td>
-            </tr>
-            <tr>
-              <td><span class="badge badge-p0">P0 — Bắt buộc</span></td>
-              <td><strong>Bản đồ Mini (1 Khu Nông trại + 1 Khu Phố nhỏ)</strong></td>
-              <td>1 mảnh đất nông trại cơ bản nối liền đường nhựa tới 1 cụm phố gồm: Siêu thị hạt giống, Quán cà phê, Quảng trường nhỏ.</td>
-              <td>Kiểm chứng thiết kế thế giới liền mạch &amp; tối ưu hiệu năng đồ họa 3D Cute.</td>
-            </tr>
-            <tr>
-              <td><span class="badge badge-p0">P0 — Bắt buộc</span></td>
-              <td><strong>Chu kỳ Ngày/Đêm &amp; 4 Chỉ số</strong></td>
-              <td>Đồng hồ 24h, ánh sáng ngày/đêm, 2 thời tiết (Nắng &amp; Mưa), hệ thống Thể lực / Đói / Vui vẻ / Tiền + Giường ngủ lưu game.</td>
-              <td>Tạo khung xương cho vòng lặp Daily Core Loop.</td>
-            </tr>
-            <tr>
-              <td><span class="badge badge-p0">P0 — Bắt buộc</span></td>
-              <td><strong>Nông nghiệp Cơ bản &amp; Túi đồ</strong></td>
-              <td>Hệ thống Inventory + Hotbar; 3 công cụ (Cuốc, Bình tưới, Hạt giống); 4 loại cây trồng; Thùng bán hàng hoặc NPC thu mua.</td>
-              <td>Kiểm chứng vòng lặp kiếm tiền cốt lõi (Trồng → Thu hoạch → Bán → Mua).</td>
-            </tr>
-            <tr>
-              <td><span class="badge badge-p1">P1 — Rất cao</span></td>
-              <td><strong>Xây dựng &amp; Trang trí Cấp 1</strong></td>
-              <td>1 căn nhà mẫu sẵn khung + chế độ đặt/xoay/xóa 20–30 món nội thất trong nhà &amp; sân vườn (tối ưu trải nghiệm góc nhìn FPS).</td>
-              <td>Thử nghiệm điểm nhấn sáng tạo và tính gây nghiện của trang trí.</td>
-            </tr>
-            <tr>
-              <td><span class="badge badge-p1">P1 — Rất cao</span></td>
-              <td><strong>NPC Lịch trình Cơ bản (3–5 NPC)</strong></td>
-              <td>3–5 NPC có lịch trình đơn giản (Sáng ra phố, Tối về nhà), hội thoại nhánh cơ bản, tặng quà tăng điểm thân thiết.</td>
-              <td>Tạo sức sống cho thành phố, tránh cảm giác bản đồ trống rỗng.</td>
-            </tr>
-            <tr>
-              <td><span class="badge badge-p1">P1 — Rất cao</span></td>
-              <td><strong>1 Nghề phụ &amp; 1 Phương tiện</strong></td>
-              <td>Minigame giao hàng đơn giản + Xe đạp có thể lái quanh khu phố.</td>
-              <td>Đa dạng hóa hoạt động ngoài nông trại và kiểm chứng vật lý phương tiện.</td>
-            </tr>
-            <tr>
-              <td><span class="badge badge-p2">P2 — Sau MVP</span></td>
-              <td><strong>Mở rộng Quy mô (Post-MVP)</strong></td>
-              <td>Xây dựng tường/mái tự do, Chăn nuôi + Thú cưng, mở tiệm kinh doanh riêng, hệ thống kết hôn, 4 mùa + Lễ hội, Ô tô &amp; Xe buýt.</td>
-              <td>Tránh "Scope Creep" (phình quy mô) làm chậm tiến độ bản chơi thử đầu tiên.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- OUTPUT 4: ENGINE & ROADMAP -->
-    <section class="section" id="engine">
-      <div class="section-header">
-        <div class="section-icon icon-sky">🛠️</div>
-        <div>
-          <h2>(4) Đề xuất Game Engine &amp; Lộ trình Phát triển</h2>
-          <p>So sánh khách quan giữa Unity và Unreal Engine 5 cho thể loại 3D Stylized Life Sim cùng kế hoạch triển khai 12 tháng.</p>
-        </div>
-      </div>
-
-      <div class="table-wrap" style="margin-bottom: 18px;">
-        <table>
-          <thead>
-            <tr>
-              <th>Tiêu chí đánh giá</th>
-              <th>Unity (URP — Khuyên dùng ⭐)</th>
-              <th>Unreal Engine 5</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Đồ họa 3D Cute / Stylized</strong></td>
-              <td>Rất mạnh với <strong>URP (Universal Render Pipeline)</strong> và Shader Graph để làm Toon/Pastel shading nhẹ, sắc nét.</td>
-              <td>Rất đẹp nhưng thiên về siêu thực (Lumen/Nanite); cần tinh chỉnh tắt bớt nhiều tính năng nặng để ra chất Cute mượt mà.</td>
-            </tr>
-            <tr>
-              <td><strong>Hiệu năng &amp; Đa nền tảng</strong></td>
-              <td>Nhẹ, dễ tối ưu cho PC cấu hình yếu, Laptop và đặc biệt cực tốt nếu muốn port lên <strong>Nintendo Switch / Mobile</strong> (tệp khách hàng chính của game Cozy).</td>
-              <td>Yêu cầu phần cứng cao hơn; việc tối ưu cho Switch hoặc máy tầm trung tốn nhiều công sức hơn.</td>
-            </tr>
-            <tr>
-              <td><strong>Hệ thống UI &amp; Dữ liệu (Inventory, Quest, NPC)</strong></td>
-              <td>C# kết hợp ScriptableObjects rất linh hoạt, kho Asset Store khổng lồ cho thể loại Farming/Life Sim (tiết kiệm 30–40% thời gian làm prototype).</td>
-              <td>Blueprints trực quan cho thiết kế nhanh, nhưng xây dựng hệ thống UI phức tạp (UMG) và quản lý dữ liệu lớn bằng C++ đòi hỏi kỹ năng cao hơn.</td>
-            </tr>
-            <tr>
-              <td><strong>Quy mô đội ngũ phù hợp</strong></td>
-              <td><strong>Solo Dev hoặc Team Indie nhỏ (2–6 người).</strong></td>
-              <td>Team trung bình đến lớn (6–15+ người) hoặc đội ngũ đã thành thạo UE.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="callout warn">
-        <strong>🏆 Kết luận lựa chọn Engine:</strong> Chọn <strong>Unity 6 (sử dụng URP + Cinemachine + Input System)</strong>. Đây là lựa chọn đã được chứng minh thành công bởi các tựa game cùng thể loại như <em>Dinkum</em>, <em>My Time at Sandrock</em> và <em>Coral Island</em> (trước khi chuyển đổi quy mô lớn), giúp đội ngũ nhỏ ra mắt bản MVP nhanh nhất và dễ tiếp cận người chơi trên cả PC lẫn Switch.
-      </div>
-
-      <h3 style="margin-top: 26px; margin-bottom: 6px;">📅 Lộ trình Phát triển Cơ bản (Dự kiến 12 tháng cho Team Indie 3–5 người)</h3>
-      <div class="timeline">
-        <div class="timeline-item">
-          <div class="timeline-header">
-            <h4>Giai đoạn 1: Tiền sản xuất &amp; Nguyên mẫu Xám (Pre-Production &amp; Greybox)</h4>
-            <span class="timeline-duration">Tháng 1 – Tháng 2</span>
-          </div>
-          <p>Chốt GDD chi tiết, xây dựng Art Bible (bảng màu, tỷ lệ nhân vật chibi), dựng bản đồ khối trắng (Greybox), lập trình xong nhân vật di chuyển + chuyển đổi TPS/FPS + hệ thống ngày/đêm cơ bản.</p>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-header">
-            <h4>Giai đoạn 2: Xây dựng Bản Thử nghiệm MVP (Vertical Slice)</h4>
-            <span class="timeline-duration">Tháng 3 – Tháng 5</span>
-          </div>
-          <p>Hoàn thiện toàn bộ các tính năng <strong>P0 &amp; P1</strong>: trồng trọt, 4 chỉ số nhân vật, túi đồ, mua bán, đặt nội thất cơ bản, 5 NPC có lịch trình, xe đạp và âm thanh nền. Tổ chức Playtest nội bộ để sửa lỗi "Game Feel".</p>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-header">
-            <h4>Giai đoạn 3: Sản xuất Nội dung Chính (Full Production — Alpha)</h4>
-            <span class="timeline-duration">Tháng 6 – Tháng 9</span>
-          </div>
-          <p>Mở rộng đầy đủ 5 khu vực bản đồ (Trung tâm, Khu dân cư, Nông trại, Rừng/Mỏ, Bãi biển). Bổ sung xây nhà mô-đun (tường/mái), chăn nuôi &amp; thú cưng, mở tiệm kinh doanh, 20+ NPC, hệ thống hẹn hò/kết hôn, ô tô/xe buýt và đủ 4 mùa thời tiết.</p>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-header">
-            <h4>Giai đoạn 4: Đánh bóng, Cân bằng &amp; Ra mắt Demo (Beta &amp; Launch)</h4>
-            <span class="timeline-duration">Tháng 10 – Tháng 12</span>
-          </div>
-          <p>Cân bằng kinh tế (giá bán, tốc độ kiếm tiền), tối ưu FPS &amp; thời gian tải, thêm hiệu ứng hạt (VFX) &amp; nhạc nền theo mùa, sửa lỗi (QA/Bug fixing). Phát hành bản Demo miễn phí (Steam Next Fest) thu thập phản hồi trước khi ra mắt Early Access.</p>
-        </div>
-      </div>
-    </section>
-  </main>
+<!-- Start Screen -->
+<div id="start-screen">
+  <div class="start-card">
+    <div style="font-size: 3rem; margin-bottom: 6px;">🏡🌿🛵</div>
+    <h1>Sunnyvale Life 3D</h1>
+    <p>
+      Chào mừng đến thị trấn 3D Cute thế giới mở! Tự do chuyển đổi góc nhìn <b>TPS / FPS</b>, trồng trọt, xây nhà sandbox, chăm thú cưng có tâm trạng riêng, săn tin đồn giá chợ, câu cá, giao hàng và dạo phố bằng xe tay ga mini.
+    </p>
+    <div class="feature-chips">
+      <span class="chip">🎥 TPS &amp; Tactile FPS [V]</span>
+      <span class="chip">🏗️ Xây dựng Sandbox [B]</span>
+      <span class="chip">🌱 Nông trại &amp; Thú cưng</span>
+      <span class="chip">🛵 Xe tay ga mini [F]</span>
+      <span class="chip">📢 Tin đồn thị trường</span>
+      <span class="chip">🍦 Xe kem &amp; Hộp quà biển</span>
+    </div>
+    <button class="start-btn" id="start-btn">▶ Bắt đầu khám phá ngay!</button>
+    <div style="margin-top: 12px; font-size: 0.78rem; color: var(--muted);">
+      Mẹo: Click vào màn hình game để xoay camera bằng chuột (nhấn <b>ESC</b> bất cứ lúc nào để hiện con trỏ chuột).
+    </div>
+  </div>
 </div>
 
 <script>
-  // Camera Tab Switcher
-  function switchCam(mode, btn) {
-    document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.cam-panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('cam-' + mode).classList.add('active');
+// ============================================================================
+// 1. PROCEDURAL WEB AUDIO ENGINE (No external MP3 needed)
+// ============================================================================
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.rainNode = null;
+    this.rainGain = null;
   }
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new AudioCtx();
+    this.setupRain();
+  }
+  setupRain() {
+    const bufferSize = this.ctx.sampleRate * 2;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + (0.02 * white)) / 1.02;
+      lastOut = data[i];
+      data[i] *= 2.2;
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 900;
+    this.rainGain = this.ctx.createGain();
+    this.rainGain.gain.value = 0;
+    noise.connect(filter);
+    filter.connect(this.rainGain);
+    this.rainGain.connect(this.ctx.destination);
+    noise.start();
+    this.rainNode = noise;
+  }
+  setRain(active) {
+    if (!this.rainGain || !this.ctx) return;
+    const target = (active && !this.muted) ? 0.09 : 0;
+    this.rainGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.4);
+  }
+  tone(freq, dur = 0.12, type = 'sine', vol = 0.12, slideTo = null) {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+  playStep() { this.tone(130 + Math.random()*40, 0.05, 'triangle', 0.04, 80); }
+  playPlace() { this.tone(320, 0.08, 'sine', 0.14, 540); }
+  playBreak() { this.tone(240, 0.1, 'triangle', 0.12, 110); }
+  playWater() {
+    this.tone(420, 0.12, 'sine', 0.08, 720);
+    setTimeout(() => this.tone(560, 0.12, 'sine', 0.07, 880), 70);
+  }
+  playCoin() {
+    this.tone(880, 0.1, 'sine', 0.11);
+    setTimeout(() => this.tone(1320, 0.18, 'sine', 0.12), 80);
+  }
+  playBell() {
+    this.tone(1046, 0.18, 'sine', 0.13);
+    setTimeout(() => this.tone(1046, 0.22, 'sine', 0.11), 130);
+  }
+  playPet() { this.tone(620, 0.12, 'sine', 0.1, 860); }
+  playEat() {
+    this.tone(280, 0.06, 'triangle', 0.1, 360);
+    setTimeout(() => this.tone(330, 0.07, 'triangle', 0.1, 440), 90);
+  }
+  playIceCreamNote(noteIdx) {
+    const melody = [523, 659, 784, 659, 880, 784, 659, 587];
+    this.tone(melody[noteIdx % melody.length], 0.22, 'sine', 0.055);
+  }
+}
+const sfx = new SoundEngine();
 
-  // Interactive Stat Simulator
-  const state = {
-    stamina: 100,
-    hunger: 85,
-    happy: 80,
-    money: 1500
+// ============================================================================
+// 2. GAME DATA & STATE
+// ============================================================================
+const ITEMS = {
+  hoe:      { id: 'hoe',      name: 'Cuốc đất',   icon: '⛏️', type: 'tool' },
+  water:    { id: 'water',    name: 'Bình tưới',  icon: '🚿', type: 'tool' },
+  rod:      { id: 'rod',      name: 'Cần câu',    icon: '🎣', type: 'tool' },
+  seed_sb:  { id: 'seed_sb',  name: 'Hạt Dâu',    icon: '🌱', type: 'seed', crop: 'strawberry', buy: 20 },
+  seed_cn:  { id: 'seed_cn',  name: 'Hạt Bắp',    icon: '🌽', type: 'seed', crop: 'corn',       buy: 25 },
+  seed_fl:  { id: 'seed_fl',  name: 'Hạt Hoa',    icon: '🌷', type: 'seed', crop: 'flower',     buy: 30 },
+  strawberry:{ id:'strawberry',name:'Dâu Tây',    icon: '🍓', type: 'crop', sell: 55, eatHunger: 18, eatHappy: 8 },
+  corn:     { id: 'corn',     name: 'Bắp Ngọt',   icon: '🌽', type: 'crop', sell: 68, eatHunger: 24, eatHappy: 5 },
+  flower:   { id: 'flower',   name: 'Hoa Pastel', icon: '🌸', type: 'crop', sell: 85 },
+  fish:     { id: 'fish',     name: 'Cá Tươi',    icon: '🐟', type: 'fish', sell: 75 },
+  cake:     { id: 'cake',     name: 'Bánh Kem',   icon: '🍰', type: 'food', buy: 45, eatHunger: 35, eatStamina: 30, eatHappy: 18 },
+  icecream: { id: 'icecream', name: 'Kem Ốc Quế', icon: '🍦', type: 'food', buy: 35, eatHunger: 15, eatStamina: 25, eatHappy: 30 },
+};
+
+const BUILD_CATALOG = [
+  { id: 'foundation', name: 'Móng gỗ',  icon: '🪵', cost: 15, color: 0xD7A876, size: [2, 0.35, 2], yOff: 0.175 },
+  { id: 'wall',       name: 'Tường kem',icon: '🧱', cost: 20, color: 0xFFF2DC, size: [2, 2.2, 0.3], yOff: 1.1 },
+  { id: 'roof',       name: 'Mái ngói', icon: '🏠', cost: 25, color: 0xE8806A, size: [2.2, 0.9, 2.2], yOff: 2.5, isRoof: true },
+  { id: 'fence',      name: 'Hàng rào', icon: '🚧', cost: 10, color: 0xF5E6CA, size: [2, 0.9, 0.2], yOff: 0.45 },
+  { id: 'tree',       name: 'Cây xanh', icon: '🌳', cost: 30, color: 0x6BCB8B, isTree: true },
+  { id: 'bed',        name: 'Giường',   icon: '🛏️', cost: 60, color: 0xF28BB2, isBed: true },
+  { id: 'table',      name: 'Bàn gỗ',   icon: '🪑', cost: 25, color: 0xC89666, isTable: true },
+  { id: 'chair',      name: 'Ghế cute', icon: '🛋️', cost: 20, color: 0x7BC5E8, isChair: true },
+  { id: 'lamp',       name: 'Đèn vườn', icon: '💡', cost: 35, color: 0xFFE382, isLamp: true },
+];
+
+const RUMORS = [
+  { text: "Hôm nay trời mưa ẩm, giá Cá Tươi tăng +50%!", mult: { fish: 1.5 }, weatherHint: 'rain' },
+  { text: "Lễ hội Trà Chiều: Giá Dâu Tây & Hoa tăng gấp đôi (x2)!", mult: { strawberry: 2.0, flower: 2.0 } },
+  { text: "Cơn sốt Bắp Nướng phố nhỏ: Giá Bắp Ngọt tăng +60%!", mult: { corn: 1.6 } },
+  { text: "Ngày hội Nông sản Sạch: Tất cả nông sản tăng +35%!", mult: { strawberry: 1.35, corn: 1.35, flower: 1.35 } },
+  { text: "Đầu bếp thị trấn mở tiệc: Giá Cá & Dâu Tây tăng +40%!", mult: { fish: 1.4, strawberry: 1.4 } }
+];
+
+const gameState = {
+  started: false,
+  day: 1,
+  timeMinutes: 8 * 60, // 08:00
+  weather: 'sunny', // 'sunny', 'rain', 'wind'
+  money: 500,
+  stamina: 100,
+  hunger: 90,
+  happiness: 85,
+  cameraMode: 'TPS', // 'TPS' or 'FPS'
+  buildMode: false,
+  buildIdx: 0,
+  buildRot: 0,
+  gridSnap: true,
+  onScooter: false,
+  activeSlot: 0,
+  rumor: RUMORS[1],
+  deliveryQuest: null, // { targetNpc, reward }
+  fishing: { active: false, pos: 0, dir: 1, speed: 1.4 },
+  hotbar: [
+    { id: 'hoe', count: 1 },
+    { id: 'water', count: 1 },
+    { id: 'rod', count: 1 },
+    { id: 'seed_sb', count: 6 },
+    { id: 'seed_cn', count: 4 },
+    { id: 'seed_fl', count: 3 },
+    { id: 'cake', count: 2 },
+    { id: 'strawberry', count: 2 },
+    null
+  ]
+};
+
+// ============================================================================
+// 3. THREE.JS SCENE SETUP
+// ============================================================================
+const canvas = document.getElementById('game-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xA6DCEF);
+scene.fog = new THREE.FogExp2(0xCBEBF7, 0.0065);
+
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 260);
+scene.add(camera);
+
+// Lighting
+const hemiLight = new THREE.HemisphereLight(0xFFF9E8, 0x86B87A, 0.72);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(0xFFF3D6, 1.05);
+sunLight.position.set(35, 55, 25);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.width = 2048;
+sunLight.shadow.mapSize.height = 2048;
+sunLight.shadow.camera.near = 5;
+sunLight.shadow.camera.far = 160;
+const d = 62;
+sunLight.shadow.camera.left = -d;
+sunLight.shadow.camera.right = d;
+sunLight.shadow.camera.top = d;
+sunLight.shadow.camera.bottom = -d;
+sunLight.shadow.bias = -0.0005;
+scene.add(sunLight);
+
+// Helper materials & builders
+function mat(color, rough = 0.78, metal = 0.02) {
+  return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+}
+function addMesh(parent, geo, material, x=0, y=0, z=0, shadow=true) {
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(x, y, z);
+  if (shadow) { m.castShadow = true; m.receiveShadow = true; }
+  parent.add(m);
+  return m;
+}
+function createSignTexture(text, bg='#FFF5DF', fg='#4A3828') {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 80;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bg; ctx.fillRect(0,0,256,80);
+  ctx.strokeStyle = '#D7A876'; ctx.lineWidth = 8; ctx.strokeRect(4,4,248,72);
+  ctx.fillStyle = fg; ctx.font = 'bold 26px Nunito, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 128, 42);
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+// ============================================================================
+// 4. WORLD BUILDING (Town Center + Suburb Farm + Pond + Beach)
+// ============================================================================
+const colliders = []; // { x, z, hw, hd }
+const interactables = []; // { mesh, type, label, radius, data }
+const streetLampLights = [];
+const placedBlocks = []; // User sandbox blocks
+
+// Base Grass Ground
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), mat(0x98D88A, 0.95));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+ground.name = 'ground';
+scene.add(ground);
+
+// Roads (Town Center crossroad & loop)
+const roadMat = mat(0x6D727A, 0.9);
+const sidewalkMat = mat(0xEDE4D3, 0.85);
+const dashMat = mat(0xFFF6D6, 0.6);
+
+function makeRoad(x, z, w, l) {
+  addMesh(scene, new THREE.BoxGeometry(w + 2.4, 0.06, l + 2.4), sidewalkMat, x, 0.03, z, false);
+  const r = addMesh(scene, new THREE.BoxGeometry(w, 0.08, l), roadMat, x, 0.04, z, false);
+  r.receiveShadow = true;
+  // Road dashes
+  if (w > l) {
+    for (let i = -w/2 + 2; i < w/2 - 2; i += 4)
+      addMesh(scene, new THREE.BoxGeometry(1.8, 0.09, 0.22), dashMat, x + i, 0.045, z, false);
+  } else {
+    for (let i = -l/2 + 2; i < l/2 - 2; i += 4)
+      addMesh(scene, new THREE.BoxGeometry(0.22, 0.09, 1.8), dashMat, x, 0.045, z + i, false);
+  }
+}
+makeRoad(0, -10, 84, 6.5);  // Main East-West avenue (Ice Cream Truck route!)
+makeRoad(12, 8, 6.5, 40);   // North-South to Town Square / Beach
+
+// Beach & Ocean (South side z > 32)
+const sand = addMesh(scene, new THREE.BoxGeometry(150, 0.12, 22), mat(0xF7E1AC, 0.95), 0, 0.04, 42, false);
+sand.receiveShadow = true;
+const oceanMat = new THREE.MeshStandardMaterial({ color: 0x5EC7E8, roughness: 0.22, metalness: 0.1, transparent: true, opacity: 0.86 });
+const ocean = addMesh(scene, new THREE.BoxGeometry(160, 0.18, 35), oceanMat, 0, -0.02, 66, false);
+
+// Fishing Pond (West-South suburb)
+const pondGroup = new THREE.Group();
+pondGroup.position.set(-28, 0, 14);
+scene.add(pondGroup);
+const pondWater = addMesh(pondGroup, new THREE.CylinderGeometry(8.2, 8.2, 0.16, 28), oceanMat, 0, 0.04, 0, false);
+addMesh(pondGroup, new THREE.TorusGeometry(8.3, 0.45, 8, 28), mat(0xD9C7A7, 0.9), 0, 0.08, 0, true).rotation.x = Math.PI/2;
+// Wooden Fishing Dock
+addMesh(pondGroup, new THREE.BoxGeometry(3.2, 0.28, 6.5), mat(0xC99562), 6.2, 0.24, 0);
+const dockSpot = new THREE.Object3D();
+dockSpot.position.set(-22.5, 0.5, 14);
+scene.add(dockSpot);
+interactables.push({ mesh: dockSpot, type: 'fish', label: 'Câu cá ở ao', radius: 3.4 });
+
+// Cute Building Factory
+function createBuilding(x, z, w, h, d, wallColor, roofColor, signText, rotY = 0) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = rotY;
+  // Base & Wall
+  addMesh(g, new THREE.BoxGeometry(w + 0.5, 0.3, d + 0.5), mat(0xE6D8C3), 0, 0.15, 0);
+  addMesh(g, new THREE.BoxGeometry(w, h, d), mat(wallColor), 0, h/2 + 0.3, 0);
+  // Cute Pitched Roof
+  const roof = addMesh(g, new THREE.ConeGeometry(Math.max(w, d) * 0.78, h * 0.65, 4), mat(roofColor), 0, h + 0.3 + h * 0.32, 0);
+  roof.rotation.y = Math.PI / 4;
+  // Door
+  addMesh(g, new THREE.BoxGeometry(1.5, 2.3, 0.2), mat(0x9C6B43), 0, 1.45, d/2 + 0.05);
+  // Awning
+  addMesh(g, new THREE.BoxGeometry(w * 0.65, 0.25, 1.4), mat(roofColor), 0, 2.95, d/2 + 0.6);
+  // Windows
+  const winMat = new THREE.MeshStandardMaterial({ color: 0xC6ECFA, emissive: 0xFFF2B2, emissiveIntensity: 0.2, roughness: 0.2 });
+  addMesh(g, new THREE.BoxGeometry(1.3, 1.2, 0.16), winMat, -w/3.2, 2.2, d/2 + 0.05);
+  addMesh(g, new THREE.BoxGeometry(1.3, 1.2, 0.16), winMat,  w/3.2, 2.2, d/2 + 0.05);
+  // Signboard
+  if (signText) {
+    const signMat = new THREE.MeshBasicMaterial({ map: createSignTexture(signText) });
+    addMesh(g, new THREE.BoxGeometry(3.6, 1.0, 0.15), signMat, 0, h - 0.1, d/2 + 0.25, false);
+  }
+  scene.add(g);
+  colliders.push({ x, z, hw: w/2 + 0.5, hd: d/2 + 0.5 });
+  return g;
+}
+
+// Town Buildings
+createBuilding(-6, -21, 9, 4.4, 7, 0xFFF2DF, 0xFF9178, 'QUÁN CÀ PHÊ');
+createBuilding(8, -21, 10, 4.6, 7.5, 0xE8F7EE, 0x58B884, 'SIÊU THỊ MINI');
+createBuilding(24, -21, 8.5, 4.2, 6.8, 0xFFF7DA, 0xF4B942, 'CHỢ NÔNG SẢN');
+
+// Shop / Market / Cafe Interaction Points
+function addShopZone(x, z, type, label, color) {
+  const pad = addMesh(scene, new THREE.CylinderGeometry(1.1, 1.1, 0.08, 20), mat(color, 0.5), x, 0.08, z, false);
+  interactables.push({ mesh: pad, type, label, radius: 2.8 });
+}
+addShopZone(-6, -15.8, 'cafe', 'Quán Cà Phê (Nhận giao hàng / Mua bánh)', 0xFFB09B);
+addShopZone(8, -15.6, 'shop', 'Siêu Thị Mini (Mua hạt giống & đồ ăn)', 0x8CE0B0);
+addShopZone(24, -15.8, 'market', 'Quầy Chợ (Bán nông sản & cá theo giá tin đồn)', 0xFFD97D);
+
+// Market Bulletin Board
+const boardGroup = new THREE.Group();
+boardGroup.position.set(17, 0, -14.5);
+addMesh(boardGroup, new THREE.BoxGeometry(0.25, 2.2, 0.25), mat(0x9C6B43), -1.2, 1.1, 0);
+addMesh(boardGroup, new THREE.BoxGeometry(0.25, 2.2, 0.25), mat(0x9C6B43),  1.2, 1.1, 0);
+addMesh(boardGroup, new THREE.BoxGeometry(2.8, 1.6, 0.16), new THREE.MeshBasicMaterial({ map: createSignTexture('BẢNG TIN CHỢ', '#FFF8E6', '#7E4E18') }), 0, 1.85, 0);
+scene.add(boardGroup);
+interactables.push({ mesh: boardGroup, type: 'board', label: 'Xem Bảng Tin Đồn Thị Trường', radius: 3.0 });
+
+// Town Park & Animated Fountain
+const parkGroup = new THREE.Group();
+parkGroup.position.set(25, 0, 6);
+scene.add(parkGroup);
+addMesh(parkGroup, new THREE.CylinderGeometry(9.5, 9.5, 0.08, 32), mat(0xE8DFC8, 0.9), 0, 0.04, 0, false);
+addMesh(parkGroup, new THREE.CylinderGeometry(3.2, 3.5, 0.7, 24), mat(0xEFECE6), 0, 0.35, 0);
+addMesh(parkGroup, new THREE.CylinderGeometry(2.8, 2.8, 0.55, 24), oceanMat, 0, 0.48, 0, false);
+addMesh(parkGroup, new THREE.CylinderGeometry(0.45, 0.65, 2.1, 16), mat(0xEFECE6), 0, 1.2, 0);
+const fountainJet = addMesh(parkGroup, new THREE.SphereGeometry(0.55, 12, 12), oceanMat, 0, 2.5, 0, false);
+colliders.push({ x: 25, z: 6, hw: 3.4, hd: 3.4 });
+
+// Starter Cozy Open Gazebo + Bed (Suburb Home Base at x=-24, z=-2)
+const homeBase = new THREE.Group();
+homeBase.position.set(-24, 0, -2);
+scene.add(homeBase);
+addMesh(homeBase, new THREE.BoxGeometry(7, 0.25, 6), mat(0xDFB484), 0, 0.12, 0);
+[[-3.1,-2.6],[3.1,-2.6],[-3.1,2.6],[3.1,2.6]].forEach(([px,pz]) => {
+  addMesh(homeBase, new THREE.CylinderGeometry(0.18, 0.18, 3.2, 10), mat(0xA6754B), px, 1.7, pz);
+});
+addMesh(homeBase, new THREE.BoxGeometry(7.6, 0.35, 6.6), mat(0xFF9B82), 0, 3.35, 0);
+
+function createBedMesh() {
+  const b = new THREE.Group();
+  addMesh(b, new THREE.BoxGeometry(1.7, 0.45, 2.3), mat(0xC28E5C), 0, 0.25, 0);
+  addMesh(b, new THREE.BoxGeometry(1.55, 0.3, 2.1), mat(0xFFFDF8), 0, 0.55, 0);
+  addMesh(b, new THREE.BoxGeometry(1.56, 0.32, 1.35), mat(0xF28BB2), 0, 0.57, 0.35);
+  addMesh(b, new THREE.BoxGeometry(1.1, 0.22, 0.45), mat(0xFFE9A8), 0, 0.78, -0.7);
+  return b;
+}
+const starterBed = createBedMesh();
+starterBed.position.set(-24, 0.25, -2.2);
+scene.add(starterBed);
+interactables.push({ mesh: starterBed, type: 'bed', label: 'Ngủ qua ngày mới (Hồi 100% Thể lực)', radius: 2.8 });
+
+// Cute Trees & Palm Trees
+function createCuteTree(x, z, scale = 1, isPalm = false) {
+  const t = new THREE.Group();
+  t.position.set(x, 0, z);
+  if (isPalm) {
+    addMesh(t, new THREE.CylinderGeometry(0.22*scale, 0.34*scale, 4.2*scale, 8), mat(0xC4925E), 0, 2.1*scale, 0);
+    for (let i = 0; i < 5; i++) {
+      const leaf = addMesh(t, new THREE.ConeGeometry(0.65*scale, 2.2*scale, 5), mat(0x63C279), 0, 4.2*scale, 0);
+      leaf.rotation.z = 1.15;
+      leaf.rotation.y = (i / 5) * Math.PI * 2;
+      leaf.position.x = Math.cos(leaf.rotation.y) * 0.8 * scale;
+      leaf.position.z = Math.sin(leaf.rotation.y) * 0.8 * scale;
+    }
+  } else {
+    addMesh(t, new THREE.CylinderGeometry(0.28*scale, 0.38*scale, 1.9*scale, 10), mat(0xA6754B), 0, 0.95*scale, 0);
+    const crownCol = Math.random() > 0.25 ? 0x6BCB8B : 0xFFB7CE; // Green or Sakura pink!
+    addMesh(t, new THREE.SphereGeometry(1.45*scale, 12, 10), mat(crownCol), 0, 2.7*scale, 0);
+    addMesh(t, new THREE.SphereGeometry(1.0*scale, 10, 8), mat(crownCol), 0.7*scale, 2.2*scale, 0.5*scale);
+  }
+  scene.add(t);
+  return t;
+}
+// Scatter cozy trees
+[[-36,-22],[-34,-8],[-38,4],[-16,-24],[34,-20],[38,-2],[36,16],[18,18],[32,16],[-14,22],[-4,22]].forEach(([x,z]) => createCuteTree(x, z, 0.9 + Math.random()*0.4));
+[[-20,34],[-6,35],[8,34],[22,35],[34,34]].forEach(([x,z]) => createCuteTree(x, z, 1.05, true));
+
+// Street Lamps (auto-turn on at night)
+function createStreetLamp(x, z) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  addMesh(g, new THREE.CylinderGeometry(0.1, 0.14, 4.2, 8), mat(0x52575E), 0, 2.1, 0);
+  const bulbMat = new THREE.MeshStandardMaterial({ color: 0xFFF4C2, emissive: 0xFFCA58, emissiveIntensity: 0.1 });
+  const bulb = addMesh(g, new THREE.SphereGeometry(0.36, 10, 10), bulbMat, 0, 4.3, 0, false);
+  const light = new THREE.PointLight(0xFFD580, 0, 14, 1.6);
+  light.position.set(0, 4.2, 0);
+  g.add(light);
+  scene.add(g);
+  streetLampLights.push({ light, bulbMat });
+}
+[[-22,-6],[-8,-6],[6,-6],[20,-6],[34,-6],[8,6],[8,20]].forEach(([x,z]) => createStreetLamp(x, z));
+
+// Floating Cute Clouds
+const clouds = [];
+for (let i = 0; i < 14; i++) {
+  const cg = new THREE.Group();
+  const cm = mat(0xFFFFFF, 0.9);
+  addMesh(cg, new THREE.SphereGeometry(2.4, 10, 8), cm, 0, 0, 0, false);
+  addMesh(cg, new THREE.SphereGeometry(1.7, 10, 8), cm, 1.9, -0.3, 0.2, false);
+  addMesh(cg, new THREE.SphereGeometry(1.6, 10, 8), cm, -1.8, -0.4, -0.2, false);
+  cg.position.set((Math.random()-0.5)*130, 24 + Math.random()*10, (Math.random()-0.5)*120);
+  scene.add(cg);
+  clouds.push(cg);
+}
+
+// ============================================================================
+// 5. FARMING GRID SYSTEM (4x4 Suburb Plots)
+// ============================================================================
+const farmPlots = [];
+const farmOrigin = { x: -15, z: 2 };
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    const px = farmOrigin.x + c * 2.5;
+    const pz = farmOrigin.z + r * 2.5;
+    const plotMesh = addMesh(scene, new THREE.BoxGeometry(2.1, 0.14, 2.1), mat(0xB8E092, 0.95), px, 0.07, pz, false);
+    plotMesh.receiveShadow = true;
+    const plot = {
+      mesh: plotMesh, x: px, z: pz,
+      tilled: false, watered: false,
+      crop: null, stage: 0, growthTimer: 0, cropMesh: null
+    };
+    plotMesh.userData.farmPlot = plot;
+    farmPlots.push(plot);
+  }
+}
+
+// Pre-seed 2 starter plots so farm feels alive
+function updatePlotVisual(plot) {
+  if (!plot.tilled) plot.mesh.material.color.setHex(0xB8E092);
+  else if (plot.watered) plot.mesh.material.color.setHex(0x70492B);
+  else plot.mesh.material.color.setHex(0xA6754B);
+
+  if (plot.cropMesh) { scene.remove(plot.cropMesh); plot.cropMesh = null; }
+  if (plot.crop) {
+    const g = new THREE.Group();
+    g.position.set(plot.x, 0.14, plot.z);
+    const s = plot.stage === 0 ? 0.35 : (plot.stage === 1 ? 0.7 : 1.15);
+    addMesh(g, new THREE.CylinderGeometry(0.12*s, 0.18*s, 0.8*s, 8), mat(0x52B768), 0, 0.4*s, 0);
+    if (plot.stage >= 2) {
+      const col = plot.crop === 'strawberry' ? 0xFF5A6E : (plot.crop === 'corn' ? 0xFFD24C : 0xFFA6D5);
+      addMesh(g, new THREE.SphereGeometry(0.36, 10, 8), mat(col), 0, 0.95, 0);
+      addMesh(g, new THREE.SphereGeometry(0.22, 8, 8), mat(col), 0.25, 0.72, 0.2);
+      addMesh(g, new THREE.SphereGeometry(0.22, 8, 8), mat(col), -0.25, 0.72, -0.15);
+    } else if (plot.stage === 1) {
+      addMesh(g, new THREE.SphereGeometry(0.26, 8, 8), mat(0x74D680), 0, 0.65, 0);
+    }
+    scene.add(g);
+    plot.cropMesh = g;
+  }
+}
+farmPlots[0].tilled = true; farmPlots[0].watered = true; farmPlots[0].crop = 'strawberry'; farmPlots[0].stage = 2; updatePlotVisual(farmPlots[0]);
+farmPlots[1].tilled = true; farmPlots[1].watered = true; farmPlots[1].crop = 'corn'; farmPlots[1].stage = 1; updatePlotVisual(farmPlots[1]);
+
+// ============================================================================
+// 6. CHIBI PLAYER, SCOOTER & TACTILE FPS HAND
+// ============================================================================
+function createChibiMesh(shirtColor, hairColor, hatColor = null) {
+  const g = new THREE.Group();
+  // Body
+  addMesh(g, new THREE.CylinderGeometry(0.34, 0.42, 0.75, 12), mat(shirtColor), 0, 0.65, 0);
+  // Head
+  const head = new THREE.Group();
+  head.position.set(0, 1.32, 0);
+  addMesh(head, new THREE.SphereGeometry(0.46, 16, 14), mat(0xFFE3CC), 0, 0, 0);
+  // Hair cap
+  const hair = addMesh(head, new THREE.SphereGeometry(0.48, 14, 12, 0, Math.PI*2, 0, Math.PI*0.58), mat(hairColor), 0, 0.04, 0);
+  // Eyes & Blush
+  addMesh(head, new THREE.SphereGeometry(0.055, 8, 8), mat(0x2A231E), -0.16, 0.02, 0.41, false);
+  addMesh(head, new THREE.SphereGeometry(0.055, 8, 8), mat(0x2A231E),  0.16, 0.02, 0.41, false);
+  addMesh(head, new THREE.SphereGeometry(0.065, 8, 8), mat(0xFF9EB5), -0.26, -0.07, 0.37, false);
+  addMesh(head, new THREE.SphereGeometry(0.065, 8, 8), mat(0xFF9EB5),  0.26, -0.07, 0.37, false);
+  if (hatColor) {
+    addMesh(head, new THREE.CylinderGeometry(0.38, 0.46, 0.22, 12), mat(hatColor), 0, 0.42, 0);
+    addMesh(head, new THREE.CylinderGeometry(0.62, 0.62, 0.06, 14), mat(hatColor), 0, 0.31, 0);
+  }
+  g.add(head);
+  // Legs & Arms
+  const legL = addMesh(g, new THREE.CylinderGeometry(0.11, 0.1, 0.34, 8), mat(0x526A85), -0.15, 0.17, 0);
+  const legR = addMesh(g, new THREE.CylinderGeometry(0.11, 0.1, 0.34, 8), mat(0x526A85),  0.15, 0.17, 0);
+  const armL = addMesh(g, new THREE.CylinderGeometry(0.09, 0.09, 0.48, 8), mat(shirtColor), -0.44, 0.72, 0);
+  const armR = addMesh(g, new THREE.CylinderGeometry(0.09, 0.09, 0.48, 8), mat(shirtColor),  0.44, 0.72, 0);
+  g.userData = { head, legL, legR, armL, armR };
+  return g;
+}
+
+const player = {
+  mesh: createChibiMesh(0xFF8E6E, 0x5C4033, 0xF4D06F),
+  pos: new THREE.Vector3(-18, 0, -4),
+  vel: new THREE.Vector3(),
+  yaw: 0,
+  pitch: -0.2,
+  onGround: true,
+  walkTime: 0,
+  stepTimer: 0
+};
+player.mesh.position.copy(player.pos);
+scene.add(player.mesh);
+
+// Cute Pastel Mini-Scooter (attached under player when mounted)
+const scooterMesh = new THREE.Group();
+addMesh(scooterMesh, new THREE.BoxGeometry(0.55, 0.25, 1.55), mat(0x7AD6B3), 0, 0.38, 0);
+addMesh(scooterMesh, new THREE.CylinderGeometry(0.06, 0.06, 0.9, 8), mat(0xEEEEEE), 0, 0.85, 0.62);
+addMesh(scooterMesh, new THREE.BoxGeometry(0.75, 0.08, 0.08), mat(0x444444), 0, 1.25, 0.62);
+const wGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.16, 12);
+const w1 = addMesh(scooterMesh, wGeo, mat(0x3B3B3B), 0, 0.24, 0.65); w1.rotation.z = Math.PI/2;
+const w2 = addMesh(scooterMesh, wGeo, mat(0x3B3B3B), 0, 0.24, -0.62); w2.rotation.z = Math.PI/2;
+addMesh(scooterMesh, new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshStandardMaterial({ color: 0xFFF4B8, emissive: 0xFFD966, emissiveIntensity: 0.7 }), 0, 0.92, 0.72, false);
+scooterMesh.visible = false;
+player.mesh.add(scooterMesh);
+
+// Tactile FPS Hand & Tool attached to Camera
+const fpsHandGroup = new THREE.Group();
+fpsHandGroup.position.set(0.42, -0.34, -0.62);
+const handSphere = addMesh(fpsHandGroup, new THREE.SphereGeometry(0.085, 10, 10), mat(0xFFE3CC), 0, 0, 0, false);
+const fpsToolMesh = new THREE.Group();
+fpsToolMesh.position.set(0, 0.06, -0.14);
+fpsHandGroup.add(fpsToolMesh);
+camera.add(fpsHandGroup);
+fpsHandGroup.visible = false;
+let fpsSwing = 0;
+
+function updateFPSToolVisual() {
+  while (fpsToolMesh.children.length) fpsToolMesh.remove(fpsToolMesh.children[0]);
+  const slot = gameState.hotbar[gameState.activeSlot];
+  if (gameState.buildMode) {
+    // Hammer
+    addMesh(fpsToolMesh, new THREE.CylinderGeometry(0.02, 0.02, 0.34, 8), mat(0xA6754B), 0, 0.08, 0, false);
+    addMesh(fpsToolMesh, new THREE.BoxGeometry(0.16, 0.08, 0.08), mat(0x88929E), 0, 0.24, 0, false);
+    return;
+  }
+  if (!slot) return;
+  if (slot.id === 'hoe') {
+    addMesh(fpsToolMesh, new THREE.CylinderGeometry(0.02, 0.02, 0.45, 8), mat(0xA6754B), 0, 0.12, 0, false);
+    addMesh(fpsToolMesh, new THREE.BoxGeometry(0.04, 0.08, 0.18), mat(0x7B8794), 0, 0.32, -0.07, false);
+  } else if (slot.id === 'water') {
+    addMesh(fpsToolMesh, new THREE.CylinderGeometry(0.1, 0.12, 0.2, 10), mat(0x5BB6E5), 0, 0.06, 0, false);
+    const spout = addMesh(fpsToolMesh, new THREE.CylinderGeometry(0.025, 0.04, 0.22, 8), mat(0x5BB6E5), 0, 0.1, -0.14, false);
+    spout.rotation.x = -0.9;
+  } else if (slot.id === 'rod') {
+    const pole = addMesh(fpsToolMesh, new THREE.CylinderGeometry(0.014, 0.022, 0.85, 8), mat(0xC99562), 0, 0.28, -0.2, false);
+    pole.rotation.x = -0.65;
+  } else {
+    const col = slot.id.includes('seed') ? 0x8CD98A : (slot.id === 'cake' ? 0xFF9EB5 : 0xFF6E6E);
+    addMesh(fpsToolMesh, new THREE.SphereGeometry(0.095, 10, 10), mat(col), 0, 0.06, 0, false);
+  }
+}
+updateFPSToolVisual();
+
+// ============================================================================
+// 7. NPCs, FARM ANIMALS, PET WITH MOOD, ICE CREAM TRUCK & BEACH GIFT
+// ============================================================================
+const npcs = [];
+const worldLabelsContainer = document.getElementById('world-labels');
+
+function createLabelEl(text) {
+  const el = document.createElement('div');
+  el.className = 'world-tag';
+  el.textContent = text;
+  worldLabelsContainer.appendChild(el);
+  return el;
+}
+
+const npcConfigs = [
+  { name: 'Linh (Chủ tiệm bánh)', shirt: 0xFFA6C9, hair: 0x3A2A22, home: [-4, -14], waypoints: [[-4,-14],[4,-13],[14,-13],[22,2],[4,-13]], lines: [
+    'Chào bạn! Sáng nay bánh kem mới ra lò thơm lắm đó 🍰',
+    'Nhớ xem Bảng Tin Chợ mỗi sáng để bán nông sản được giá cao nha!',
+    'Nếu rảnh, ghé Quán Cà Phê nhận đơn giao hàng kiếm thêm Xu nhé!'
+  ]},
+  { name: 'Minh (Thủ thư)', shirt: 0x6EC6E8, hair: 0x2F3542, home: [22, 10], waypoints: [[22,10],[28,6],[14,-6],[10,-14],[22,10]], lines: [
+    'Thị trấn Sunnyvale thật yên bình, nhất là lúc hoàng hôn 🌇',
+    'Bạn đã thử bấm [V] sang góc nhìn thứ nhất để trang trí nhà chưa?',
+    'Nghe nói thỉnh thoảng có hộp quà bí ẩn trôi dạt vào bãi biển phía Nam!'
+  ]},
+  { name: 'Bác Ba (Nông dân)', shirt: 0x7BC67E, hair: 0x8D8D8D, home: [-10, -4], waypoints: [[-10,-4],[-2,-13],[16,-13],[24,-14],[-10,-4]], lines: [
+    'Trời mưa thì cây tự được tưới, đỡ tốn thể lực lắm cháu ơi! 🌧️',
+    'Cháu nhớ vuốt ve chú mèo nhỏ nhé, nó vui là hay đi nhặt kho báu về cho đấy!',
+    'Cày đất bằng Cuốc [1], gieo hạt [4-6], tưới nước [2], ngủ 1 giấc là cây lớn nhanh lắm.'
+  ]}
+];
+
+npcConfigs.forEach(cfg => {
+  const mesh = createChibiMesh(cfg.shirt, cfg.hair);
+  mesh.position.set(cfg.home[0], 0, cfg.home[1]);
+  scene.add(mesh);
+  const labelEl = createLabelEl('💬 ' + cfg.name.split(' ')[0]);
+  const npc = { ...cfg, mesh, wpIdx: 0, wait: 0, labelEl, friendship: 0 };
+  npcs.push(npc);
+  interactables.push({ mesh, type: 'npc', label: 'Trò chuyện với ' + cfg.name, radius: 3.0, data: npc });
+});
+
+// Animals: Chickens, Sheep, and Cute Pet Cat (with Mood & Gift system!)
+const animals = [];
+function createAnimal(type, x, z) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  if (type === 'chicken') {
+    addMesh(g, new THREE.SphereGeometry(0.32, 10, 8), mat(0xFFFDF5), 0, 0.36, 0);
+    addMesh(g, new THREE.ConeGeometry(0.08, 0.16, 6), mat(0xFF9F43), 0, 0.42, 0.34).rotation.x = Math.PI/2;
+    addMesh(g, new THREE.BoxGeometry(0.08, 0.14, 0.16), mat(0xFF5A6E), 0, 0.68, 0.1);
+  } else if (type === 'sheep') {
+    addMesh(g, new THREE.SphereGeometry(0.56, 12, 10), mat(0xFFF8EE), 0, 0.62, 0);
+    addMesh(g, new THREE.SphereGeometry(0.28, 10, 8), mat(0x4E463F), 0, 0.75, 0.52);
+  } else if (type === 'cat') {
+    addMesh(g, new THREE.SphereGeometry(0.34, 12, 10), mat(0xFFB86C), 0, 0.34, 0);
+    addMesh(g, new THREE.SphereGeometry(0.27, 12, 10), mat(0xFFB86C), 0, 0.56, 0.28);
+    addMesh(g, new THREE.ConeGeometry(0.09, 0.18, 4), mat(0xFFA048), -0.14, 0.8, 0.28);
+    addMesh(g, new THREE.ConeGeometry(0.09, 0.18, 4), mat(0xFFA048),  0.14, 0.8, 0.28);
+    const tail = addMesh(g, new THREE.CylinderGeometry(0.05, 0.05, 0.45, 6), mat(0xFFA048), 0, 0.48, -0.35);
+    tail.rotation.x = -0.6;
+  }
+  scene.add(g);
+  const isPet = (type === 'cat');
+  const labelEl = createLabelEl(isPet ? '🐱 Mochi • 😊' : (type === 'chicken' ? '🐔' : '🐑'));
+  const a = {
+    type, isPet, mesh: g, labelEl,
+    home: new THREE.Vector3(x, 0, z),
+    target: new THREE.Vector3(x, 0, z),
+    wait: 1, mood: 75, giftTimer: 28
   };
+  animals.push(a);
+  interactables.push({ mesh: g, type: 'animal', label: isPet ? 'Vuốt ve & cho Mochi ăn' : 'Vuốt ve thú nuôi', radius: 2.6, data: a });
+}
+createAnimal('chicken', -28, -8);
+createAnimal('chicken', -30, -5);
+createAnimal('sheep', -31, 0);
+createAnimal('cat', -20, -2); // Pet Mochi!
 
-  function clamp(val, min, max) {
-    return Math.max(min, Math.min(max, val));
+// Random Event 1: Cute Ice Cream Truck
+const iceCreamTruck = new THREE.Group();
+addMesh(iceCreamTruck, new THREE.BoxGeometry(4.4, 2.2, 2.2), mat(0xFFF3F8), 0, 1.35, 0);
+addMesh(iceCreamTruck, new THREE.BoxGeometry(4.5, 0.75, 2.25), mat(0xFF9EB5), 0, 0.75, 0);
+addMesh(iceCreamTruck, new THREE.ConeGeometry(0.55, 1.1, 10), mat(0xF4C078), 0, 2.9, 0).rotation.z = Math.PI;
+addMesh(iceCreamTruck, new THREE.SphereGeometry(0.52, 10, 10), mat(0x8CE0B0), 0, 3.45, 0);
+[-1.4, 1.4].forEach(wx => [-1.1, 1.1].forEach(wz => {
+  const tw = addMesh(iceCreamTruck, new THREE.CylinderGeometry(0.36, 0.36, 0.2, 12), mat(0x3B3B3B), wx, 0.36, wz);
+  tw.rotation.x = Math.PI/2;
+}));
+iceCreamTruck.position.set(-55, 0, -10);
+iceCreamTruck.visible = false;
+scene.add(iceCreamTruck);
+const truckState = { active: false, timer: 18, noteIdx: 0, noteTimer: 0 };
+interactables.push({ mesh: iceCreamTruck, type: 'icecream', label: 'Mua Kem Ốc Quế (35 Xu)', radius: 4.5 });
+
+// Random Event 2: Beach Mystery Gift Box
+const beachGift = new THREE.Group();
+addMesh(beachGift, new THREE.BoxGeometry(0.9, 0.9, 0.9), mat(0xFF8E6E), 0, 0.45, 0);
+addMesh(beachGift, new THREE.BoxGeometry(0.96, 0.2, 0.96), mat(0xFFD966), 0, 0.48, 0);
+addMesh(beachGift, new THREE.BoxGeometry(0.2, 0.96, 0.96), mat(0xFFD966), 0, 0.48, 0);
+beachGift.position.set(4, 0.1, 38);
+scene.add(beachGift);
+const giftState = { active: true, respawnTimer: 0 };
+interactables.push({ mesh: beachGift, type: 'gift', label: 'Mở Hộp Quà Bí Ẩn bờ biển!', radius: 2.8 });
+
+// ============================================================================
+// 8. WEATHER PARTICLES (Rain & Drifting Leaves) & SCOOTER DUST
+// ============================================================================
+const rainCount = 700;
+const rainGeo = new THREE.BufferGeometry();
+const rainPos = new Float32Array(rainCount * 3);
+for (let i = 0; i < rainCount; i++) {
+  rainPos[i*3] = (Math.random()-0.5)*70;
+  rainPos[i*3+1] = Math.random()*30;
+  rainPos[i*3+2] = (Math.random()-0.5)*70;
+}
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rainPoints = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0xC8ECFF, size: 0.24, transparent: true, opacity: 0.75 }));
+rainPoints.visible = false;
+scene.add(rainPoints);
+
+const leafCount = 140;
+const leafGeo = new THREE.BufferGeometry();
+const leafPos = new Float32Array(leafCount * 3);
+for (let i = 0; i < leafCount; i++) {
+  leafPos[i*3] = (Math.random()-0.5)*70;
+  leafPos[i*3+1] = 2 + Math.random()*18;
+  leafPos[i*3+2] = (Math.random()-0.5)*70;
+}
+leafGeo.setAttribute('position', new THREE.BufferAttribute(leafPos, 3));
+const leafPoints = new THREE.Points(leafGeo, new THREE.PointsMaterial({ color: 0xFFB7CE, size: 0.35, transparent: true, opacity: 0.9 }));
+leafPoints.visible = false;
+scene.add(leafPoints);
+
+// Dust puffs for scooter
+const dustPuffs = [];
+function spawnDust(pos) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), new THREE.MeshBasicMaterial({ color: 0xFFFDF5, transparent: true, opacity: 0.65 }));
+  m.position.set(pos.x + (Math.random()-0.5)*0.3, 0.22, pos.z + (Math.random()-0.5)*0.3);
+  scene.add(m);
+  dustPuffs.push({ mesh: m, life: 0.55 });
+}
+
+// ============================================================================
+// 9. SANDBOX BUILD MODE (Ghost Preview & Placement)
+// ============================================================================
+let ghostMesh = null;
+function makeBuildObject(def, isGhost = false) {
+  const g = new THREE.Group();
+  const m = isGhost
+    ? new THREE.MeshBasicMaterial({ color: 0x58B884, transparent: true, opacity: 0.48, wireframe: false })
+    : mat(def.color);
+  if (def.isTree) {
+    addMesh(g, new THREE.CylinderGeometry(0.24, 0.32, 1.6, 8), isGhost ? m : mat(0xA6754B), 0, 0.8, 0, !isGhost);
+    addMesh(g, new THREE.SphereGeometry(1.2, 10, 8), m, 0, 2.2, 0, !isGhost);
+  } else if (def.isBed) {
+    const b = createBedMesh();
+    if (isGhost) b.traverse(c => { if (c.isMesh) c.material = m; });
+    g.add(b);
+  } else if (def.isTable) {
+    addMesh(g, new THREE.BoxGeometry(1.5, 0.14, 1.1), m, 0, 0.78, 0, !isGhost);
+    [[-0.6,-0.4],[0.6,-0.4],[-0.6,0.4],[0.6,0.4]].forEach(([lx,lz]) => addMesh(g, new THREE.BoxGeometry(0.12,0.75,0.12), m, lx, 0.37, lz, !isGhost));
+  } else if (def.isChair) {
+    addMesh(g, new THREE.BoxGeometry(0.7, 0.12, 0.7), m, 0, 0.45, 0, !isGhost);
+    addMesh(g, new THREE.BoxGeometry(0.7, 0.65, 0.12), m, 0, 0.8, -0.3, !isGhost);
+    [[-0.26,-0.26],[0.26,-0.26],[-0.26,0.26],[0.26,0.26]].forEach(([lx,lz]) => addMesh(g, new THREE.BoxGeometry(0.1,0.45,0.1), m, lx, 0.22, lz, !isGhost));
+  } else if (def.isLamp) {
+    addMesh(g, new THREE.CylinderGeometry(0.08, 0.12, 2.2, 8), isGhost ? m : mat(0x555B66), 0, 1.1, 0, !isGhost);
+    const bulbMat = isGhost ? m : new THREE.MeshStandardMaterial({ color: 0xFFF4C2, emissive: 0xFFD260, emissiveIntensity: 0.9 });
+    addMesh(g, new THREE.SphereGeometry(0.28, 10, 10), bulbMat, 0, 2.25, 0, false);
+    if (!isGhost) {
+      const pl = new THREE.PointLight(0xFFD980, 0.8, 10, 1.8);
+      pl.position.set(0, 2.2, 0);
+      g.add(pl);
+    }
+  } else if (def.isRoof) {
+    const r = addMesh(g, new THREE.ConeGeometry(1.6, 1.1, 4), m, 0, def.yOff, 0, !isGhost);
+    r.rotation.y = Math.PI/4;
+  } else {
+    addMesh(g, new THREE.BoxGeometry(...def.size), m, 0, def.yOff, 0, !isGhost);
+  }
+  return g;
+}
+
+function refreshGhost() {
+  if (ghostMesh) { scene.remove(ghostMesh); ghostMesh = null; }
+  if (!gameState.buildMode) return;
+  ghostMesh = makeBuildObject(BUILD_CATALOG[gameState.buildIdx], true);
+  scene.add(ghostMesh);
+}
+
+// ============================================================================
+// 10. UI RENDERING & MODALS
+// ============================================================================
+function showToast(msg) {
+  const c = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function addItemToInventory(itemId, qty = 1) {
+  const existing = gameState.hotbar.find(s => s && s.id === itemId);
+  if (existing) { existing.count += qty; renderHotbar(); return true; }
+  const emptyIdx = gameState.hotbar.findIndex(s => s === null);
+  if (emptyIdx !== -1) {
+    gameState.hotbar[emptyIdx] = { id: itemId, count: qty };
+    renderHotbar();
+    return true;
+  }
+  showToast('⚠️ Túi đồ đầy! Hãy bán bớt nông sản ở Chợ.');
+  return false;
+}
+
+function consumeItem(slotIdx, qty = 1) {
+  const s = gameState.hotbar[slotIdx];
+  if (!s) return;
+  s.count -= qty;
+  if (s.count <= 0) gameState.hotbar[slotIdx] = null;
+  renderHotbar();
+  updateFPSToolVisual();
+}
+
+function renderHotbar() {
+  const hb = document.getElementById('hotbar');
+  hb.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const s = gameState.hotbar[i];
+    const div = document.createElement('div');
+    div.className = 'slot' + (i === gameState.activeSlot ? ' active' : '');
+    div.onclick = () => { gameState.activeSlot = i; renderHotbar(); updateFPSToolVisual(); };
+    if (s) {
+      const def = ITEMS[s.id];
+      div.innerHTML = `<span class="slot-key">${i+1}</span><div class="slot-icon">${def.icon}</div><div class="slot-name">${def.name}</div>${def.type !== 'tool' ? `<span class="slot-count">${s.count}</span>` : ''}`;
+    } else {
+      div.innerHTML = `<span class="slot-key">${i+1}</span>`;
+    }
+    hb.appendChild(div);
+  }
+}
+
+function renderBuildBar() {
+  const bb = document.getElementById('build-bar');
+  bb.innerHTML = '';
+  BUILD_CATALOG.forEach((b, idx) => {
+    const el = document.createElement('div');
+    el.className = 'build-item' + (idx === gameState.buildIdx ? ' active' : '');
+    el.innerHTML = `<span style="font-size:1.25rem">${b.icon}</span><span>${b.name}</span><span style="font-size:0.68rem;color:#9A6106">${b.cost} Xu</span>`;
+    el.onclick = () => { gameState.buildIdx = idx; renderBuildBar(); refreshGhost(); };
+    bb.appendChild(el);
+  });
+  const help = document.createElement('div');
+  help.className = 'build-help';
+  help.innerHTML = `<b>Click trái</b> Đặt • <b>Click phải</b> Xóa<br><b>[R]</b> Xoay • <b>[G]</b> Lưới: ${gameState.gridSnap ? 'Bật' : 'Tắt'}`;
+  bb.appendChild(help);
+}
+
+function updateHUD() {
+  const hh = String(Math.floor(gameState.timeMinutes / 60) % 24).padStart(2, '0');
+  const mm = String(Math.floor(gameState.timeMinutes % 60)).padStart(2, '0');
+  document.getElementById('clock-text').textContent = `${hh}:${mm}`;
+  document.getElementById('day-text').textContent = `Ngày ${gameState.day} • Mùa Xuân`;
+  document.getElementById('money-text').textContent = Math.floor(gameState.money).toLocaleString('vi-VN');
+  document.getElementById('bar-stamina').style.width = `${gameState.stamina}%`;
+  document.getElementById('num-stamina').textContent = Math.round(gameState.stamina);
+  document.getElementById('bar-hunger').style.width = `${gameState.hunger}%`;
+  document.getElementById('num-hunger').textContent = Math.round(gameState.hunger);
+  document.getElementById('bar-happy').style.width = `${gameState.happiness}%`;
+  document.getElementById('num-happy').textContent = Math.round(gameState.happiness);
+  document.getElementById('cam-label').textContent = gameState.cameraMode === 'FPS' ? '👁️ Góc nhìn: FPS (Nhập vai)' : '🎥 Góc nhìn: TPS';
+  document.getElementById('state-label').textContent = gameState.buildMode ? '🏗️ Chế độ Xây dựng' : (gameState.onScooter ? '🛵 Đang lái xe ga' : '🚶 Đang đi bộ');
+  document.getElementById('rumor-text').textContent = gameState.rumor.text;
+  const wIcon = gameState.weather === 'sunny' ? '☀️' : (gameState.weather === 'rain' ? '🌧️' : '🍃');
+  document.getElementById('weather-btn').textContent = wIcon;
+}
+
+// Modal helpers
+const modalBackdrop = document.getElementById('modal-backdrop');
+const modalContent = document.getElementById('modal-content');
+function openModal(html) {
+  if (document.pointerLockElement) document.exitPointerLock();
+  modalContent.innerHTML = html;
+  modalBackdrop.classList.add('open');
+}
+function closeModal() {
+  modalBackdrop.classList.remove('open');
+}
+modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+function openShopModal() {
+  const buyList = ['seed_sb', 'seed_cn', 'seed_fl', 'cake'];
+  let html = `<div class="modal-header"><h2>🛒 Siêu Thị Mini Sunnyvale</h2><button class="close-btn" onclick="closeModal()">✕</button></div><div class="shop-grid">`;
+  buyList.forEach(id => {
+    const it = ITEMS[id];
+    html += `<div class="shop-item"><div><h4>${it.icon} ${it.name}</h4><p>Giá: <b>${it.buy} Xu</b></p></div>
+      <button class="btn btn-primary" onclick="buyItem('${id}')">Mua</button></div>`;
+  });
+  html += `</div>`;
+  openModal(html);
+}
+window.buyItem = (id) => {
+  const it = ITEMS[id];
+  if (gameState.money < it.buy) return showToast('⚠️ Không đủ Xu!');
+  if (addItemToInventory(id, 1)) {
+    gameState.money -= it.buy;
+    sfx.playCoin();
+    updateHUD();
+    showToast(`🛍️ Đã mua ${it.icon} ${it.name}!`);
+  }
+};
+
+function openMarketModal() {
+  const sellable = ['strawberry', 'corn', 'flower', 'fish'];
+  let html = `<div class="modal-header"><h2>🧺 Chợ Nông Sản &amp; Hải Sản</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div style="background:#FFF6DB;padding:10px 14px;border-radius:12px;margin-bottom:14px;font-size:0.85rem;font-weight:800;color:#7E4E18;">📢 ${gameState.rumor.text}</div>
+    <div class="shop-grid">`;
+  sellable.forEach(id => {
+    const it = ITEMS[id];
+    const mult = gameState.rumor.mult[id] || 1;
+    const price = Math.round(it.sell * mult);
+    const slot = gameState.hotbar.find(s => s && s.id === id);
+    const count = slot ? slot.count : 0;
+    html += `<div class="shop-item"><div><h4>${it.icon} ${it.name} (Có: ${count})</h4>
+      <p>Giá hôm nay: <b>${price} Xu</b> ${mult > 1 ? `<span style="color:#E05A3A">🔥 x${mult}</span>` : ''}</p></div>
+      <button class="btn btn-peach" ${count === 0 ? 'disabled style="opacity:0.4"' : ''} onclick="sellItem('${id}', ${price})">Bán hết</button></div>`;
+  });
+  html += `</div>`;
+  openModal(html);
+}
+window.sellItem = (id, price) => {
+  const idx = gameState.hotbar.findIndex(s => s && s.id === id);
+  if (idx === -1) return;
+  const qty = gameState.hotbar[idx].count;
+  const earned = qty * price;
+  gameState.money += earned;
+  gameState.hotbar[idx] = null;
+  sfx.playCoin();
+  renderHotbar();
+  updateHUD();
+  showToast(`💰 Đã bán ${qty} ${ITEMS[id].name} thu về +${earned} Xu!`);
+  openMarketModal();
+};
+
+function openCafeModal() {
+  const hasQuest = !!gameState.deliveryQuest;
+  openModal(`
+    <div class="modal-header"><h2>☕ Quán Cà Phê Phố Nhỏ</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <p style="margin-bottom:14px;font-size:0.92rem;">Bạn muốn mua bánh ngọt hồi sức hay nhận đơn <b>giao hàng nhanh</b> kiếm Xu?</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="buyItem('cake')">🍰 Mua Bánh Kem (45 Xu)</button>
+      <button class="btn btn-sky" onclick="startDelivery()" ${hasQuest ? 'disabled style="opacity:0.5"' : ''}>🛵 ${hasQuest ? 'Đang có đơn giao hàng' : 'Nhận đơn Giao Hàng (+150 Xu)'}</button>
+    </div>
+  `);
+}
+window.startDelivery = () => {
+  const target = npcs[Math.floor(Math.random() * npcs.length)];
+  gameState.deliveryQuest = { targetNpc: target, reward: 150 };
+  document.getElementById('quest-target').textContent = target.name;
+  document.getElementById('quest-banner').style.display = 'block';
+  sfx.playBell();
+  showToast(`🛵 Đã nhận đơn! Hãy giao bánh cho ${target.name} (+150 Xu).`);
+  closeModal();
+};
+
+function sleepToNextDay() {
+  const fade = document.getElementById('sleep-fade');
+  fade.style.opacity = '1';
+  sfx.playBell();
+  setTimeout(() => {
+    gameState.day += 1;
+    gameState.timeMinutes = 7 * 60;
+    gameState.stamina = 100;
+    gameState.hunger = Math.max(45, gameState.hunger - 18);
+    // Advance crops
+    farmPlots.forEach(p => {
+      if (p.crop && p.watered && p.stage < 2) {
+        p.stage += 1;
+      }
+      p.watered = false;
+      updatePlotVisual(p);
+    });
+    // New Dynamic Market Rumor
+    gameState.rumor = RUMORS[Math.floor(Math.random() * RUMORS.length)];
+    // Randomize weather
+    const ws = ['sunny', 'sunny', 'rain', 'wind'];
+    setWeather(gameState.rumor.weatherHint || ws[Math.floor(Math.random() * ws.length)]);
+    updateHUD();
+    setTimeout(() => {
+      fade.style.opacity = '0';
+      showToast(`☀️ Chào Ngày ${gameState.day}! Tin đồn mới: ${gameState.rumor.text}`);
+    }, 550);
+  }, 650);
+}
+
+function setWeather(w) {
+  gameState.weather = w;
+  rainPoints.visible = (w === 'rain');
+  leafPoints.visible = (w === 'wind');
+  sfx.setRain(w === 'rain');
+  if (w === 'rain') {
+    // Rain automatically waters tilled plots!
+    farmPlots.forEach(p => { if (p.tilled) { p.watered = true; updatePlotVisual(p); } });
+  }
+  updateHUD();
+}
+
+// ============================================================================
+// 11. INPUT & ACTIONS
+// ============================================================================
+const keys = {};
+let isDragging = false, lastMouseX = 0, lastMouseY = 0;
+
+window.addEventListener('keydown', (e) => {
+  if (!gameState.started) return;
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+
+  if (k >= '1' && k <= '9') {
+    gameState.activeSlot = parseInt(k) - 1;
+    renderHotbar(); updateFPSToolVisual();
+  }
+  if (k === 'v') {
+    gameState.cameraMode = gameState.cameraMode === 'TPS' ? 'FPS' : 'TPS';
+    player.mesh.visible = (gameState.cameraMode === 'TPS');
+    fpsHandGroup.visible = (gameState.cameraMode === 'FPS');
+    updateHUD();
+    showToast(gameState.cameraMode === 'FPS' ? '👁️ Đã chuyển sang Góc nhìn Thứ Nhất (FPS)' : '🎥 Đã chuyển sang Góc nhìn Thứ Ba (TPS)');
+  }
+  if (k === 'b') {
+    gameState.buildMode = !gameState.buildMode;
+    document.getElementById('build-bar').classList.toggle('active', gameState.buildMode);
+    refreshGhost(); updateFPSToolVisual(); updateHUD();
+    if (gameState.buildMode) showToast('🏗️ Chế độ Xây dựng Sandbox: Click trái đặt, Click phải xóa, [R] xoay!');
+  }
+  if (k === 'r' && gameState.buildMode) {
+    gameState.buildRot = (gameState.buildRot + Math.PI / 2) % (Math.PI * 2);
+    sfx.playPlace();
+  }
+  if (k === 'g' && gameState.buildMode) {
+    gameState.gridSnap = !gameState.gridSnap;
+    renderBuildBar();
+  }
+  if (k === 'f') {
+    gameState.onScooter = !gameState.onScooter;
+    scooterMesh.visible = gameState.onScooter;
+    sfx.playBell();
+    updateHUD();
+    showToast(gameState.onScooter ? '🛵 Đã lên xe tay ga mini! Nhấn [H] để bấm còi.' : '🚶 Đã xuống xe.');
+  }
+  if (k === 'h' && gameState.onScooter) sfx.playBell();
+  if (k === 'm') {
+    sfx.muted = !sfx.muted;
+    document.getElementById('mute-btn').textContent = sfx.muted ? '🔇' : '🔊';
+    sfx.setRain(gameState.weather === 'rain');
+  }
+  if (k === 'e') handleInteract();
+  if (k === ' ' && gameState.fishing.active) {
+    e.preventDefault();
+    resolveFishing();
+  }
+});
+window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+canvas.addEventListener('mousedown', (e) => {
+  if (!gameState.started || modalBackdrop.classList.contains('open')) return;
+  sfx.init();
+  if (!document.pointerLockElement && canvas.requestPointerLock) {
+    canvas.requestPointerLock();
+  }
+  if (e.button === 0) {
+    if (gameState.fishing.active) { resolveFishing(); return; }
+    handlePrimaryClick();
+  } else if (e.button === 2) {
+    if (gameState.buildMode) handleRemoveBlock();
+  }
+  isDragging = true; lastMouseX = e.clientX; lastMouseY = e.clientY;
+});
+window.addEventListener('mouseup', () => { isDragging = false; });
+window.addEventListener('contextmenu', (e) => e.preventDefault());
+
+window.addEventListener('mousemove', (e) => {
+  if (!gameState.started || modalBackdrop.classList.contains('open')) return;
+  if (document.pointerLockElement === canvas) {
+    player.yaw -= e.movementX * 0.0024;
+    player.pitch = Math.max(-1.1, Math.min(0.65, player.pitch - e.movementY * 0.0022));
+  } else if (isDragging) {
+    player.yaw -= (e.clientX - lastMouseX) * 0.005;
+    player.pitch = Math.max(-1.1, Math.min(0.65, player.pitch - (e.clientY - lastMouseY) * 0.004));
+    lastMouseX = e.clientX; lastMouseY = e.clientY;
+  }
+});
+
+// UI Button hooks
+document.getElementById('weather-btn').onclick = () => {
+  const order = ['sunny', 'rain', 'wind'];
+  setWeather(order[(order.indexOf(gameState.weather) + 1) % order.length]);
+  showToast(gameState.weather === 'rain' ? '🌧️ Trời đổ mưa mát rượi! Cây trồng tự được tưới.' : (gameState.weather === 'wind' ? '🍃 Gió thổi lá hoa bay lãng mạn!' : '☀️ Trời hửng nắng ấm áp!'));
+};
+document.getElementById('mute-btn').onclick = () => {
+  sfx.muted = !sfx.muted;
+  document.getElementById('mute-btn').textContent = sfx.muted ? '🔇' : '🔊';
+  sfx.setRain(gameState.weather === 'rain');
+};
+document.getElementById('help-btn').onclick = () => {
+  openModal(`
+    <div class="modal-header"><h2>📖 Hướng dẫn chơi Sunnyvale Life 3D</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <ul style="padding-left:18px; line-height:1.8; font-size:0.9rem;">
+      <li><b>Di chuyển:</b> WASD / Mũi tên, Shift chạy nhanh, Space nhảy, Click màn hình để xoay camera.</li>
+      <li><b>Đổi góc nhìn [V]:</b> Chuyển mượt giữa TPS (dạo phố, lái xe) và Tactile FPS (cầm công cụ, trang trí nhà).</li>
+      <li><b>Nông trại:</b> Ra khu ô đất cạnh nhà → Chọn <b>[1] Cuốc</b> click trái cày đất → Chọn <b>[4-6] Hạt giống</b> click gieo → Chọn <b>[2] Bình tưới</b> tưới nước → Cây tự lớn theo thời gian hoặc ngủ trên Giường để lớn nhanh → Click thu hoạch!</li>
+      <li><b>Xây dựng Sandbox [B]:</b> Chọn móng/tường/mái/nội thất ở thanh phía trên Hotbar. Click trái đặt, Click phải xóa, [R] xoay, [G] tắt/bật lưới.</li>
+      <li><b>Thú cưng Mochi:</b> Vuốt ve [E] để tăng niềm vui — Mochi sẽ chạy theo bạn và thi thoảng nhặt Xu/Hạt giống hiếm mang về!</li>
+      <li><b>Kinh tế &amp; Sự kiện:</b> Xem Bảng Tin Chợ, bán hàng tại Quầy Chợ, nhận đơn giao hàng ở Quán Cà Phê, câu cá ở Ao, mua kem khi Xe Kem chạy ngang, và nhặt Hộp Quà ở Bãi Biển!</li>
+    </ul>
+  `);
+};
+document.getElementById('start-btn').onclick = () => {
+  sfx.init();
+  gameState.started = true;
+  document.getElementById('start-screen').style.display = 'none';
+  renderHotbar(); renderBuildBar(); updateHUD();
+  showToast('🏡 Chào mừng đến Sunnyvale! Nhấn [V] đổi FPS/TPS, [B] xây nhà, [F] lái xe ga!');
+};
+
+// ============================================================================
+// 12. PRIMARY CLICK (Build / Farm / Eat) & INTERACT [E]
+// ============================================================================
+const raycaster = new THREE.Raycaster();
+
+function getLookPoint(maxDist = 11) {
+  raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+  const hits = raycaster.intersectObjects([ground, ...placedBlocks.map(b => b.mesh)], true);
+  if (hits.length > 0 && hits[0].distance <= maxDist) return hits[0].point;
+  // Fallback in front of player
+  return new THREE.Vector3(
+    player.pos.x - Math.sin(player.yaw) * 3.5,
+    0,
+    player.pos.z - Math.cos(player.yaw) * 3.5
+  );
+}
+
+function handlePrimaryClick() {
+  fpsSwing = 1.0;
+
+  // 1. Build Mode Place
+  if (gameState.buildMode) {
+    const def = BUILD_CATALOG[gameState.buildIdx];
+    if (gameState.money < def.cost) return showToast(`⚠️ Cần ${def.cost} Xu để đặt ${def.name}!`);
+    const pt = getLookPoint(14);
+    const x = gameState.gridSnap ? Math.round(pt.x / 2) * 2 : pt.x;
+    const z = gameState.gridSnap ? Math.round(pt.z / 2) * 2 : pt.z;
+    const obj = makeBuildObject(def, false);
+    obj.position.set(x, 0, z);
+    obj.rotation.y = gameState.buildRot;
+    scene.add(obj);
+    const record = { mesh: obj, def };
+    placedBlocks.push(record);
+    if (def.isBed) {
+      interactables.push({ mesh: obj, type: 'bed', label: 'Ngủ trên giường mới', radius: 2.8 });
+    }
+    gameState.money -= def.cost;
+    gameState.happiness = Math.min(100, gameState.happiness + 2);
+    sfx.playPlace();
+    updateHUD();
+    return;
   }
 
-  function updateStatUI(msg) {
-    document.getElementById('val-stamina').textContent = state.stamina + ' / 100';
-    document.getElementById('bar-stamina').style.width = state.stamina + '%';
+  const slot = gameState.hotbar[gameState.activeSlot];
+  if (!slot) return;
+  const item = ITEMS[slot.id];
 
-    document.getElementById('val-hunger').textContent = state.hunger + ' / 100';
-    document.getElementById('bar-hunger').style.width = state.hunger + '%';
-
-    document.getElementById('val-happy').textContent = state.happy + ' / 100';
-    document.getElementById('bar-happy').style.width = state.happy + '%';
-
-    document.getElementById('val-money').textContent = state.money.toLocaleString('vi-VN') + ' Xu';
-    document.getElementById('bar-money').style.width = clamp((state.money / 3000) * 100, 5, 100) + '%';
-
-    document.getElementById('sim-log').textContent = msg;
+  // 2. Eat Food/Crop
+  if (item.eatHunger || item.eatStamina) {
+    gameState.hunger = Math.min(100, gameState.hunger + (item.eatHunger || 0));
+    gameState.stamina = Math.min(100, gameState.stamina + (item.eatStamina || 0));
+    gameState.happiness = Math.min(100, gameState.happiness + (item.eatHappy || 0));
+    consumeItem(gameState.activeSlot, 1);
+    sfx.playEat();
+    updateHUD();
+    showToast(`😋 Ngon quá! Đã ăn ${item.icon} ${item.name}.`);
+    return;
   }
 
-  function simAction(type) {
-    if (type === 'farm') {
-      if (state.stamina < 15) return updateStatUI('⚠️ Thể lực quá thấp! Hãy ăn uống hoặc đi ngủ trước khi tiếp tục làm nông.');
-      state.stamina = clamp(state.stamina - 15, 0, 100);
-      state.hunger = clamp(state.hunger - 10, 0, 100);
-      state.money += 120;
-      updateStatUI('🌾 Bạn vừa thu hoạch & bán nông sản! (+120 Xu, -15 Thể lực, -10 Độ no)');
-    } else if (type === 'eat') {
-      if (state.money < 80) return updateStatUI('⚠️ Không đủ 80 Xu để mua bánh!');
-      state.money -= 80;
-      state.stamina = clamp(state.stamina + 25, 0, 100);
-      state.hunger = clamp(state.hunger + 35, 0, 100);
-      state.happy = clamp(state.happy + 10, 0, 100);
-      updateStatUI('🍰 Bánh mới ra lò thật ngon! (+25 Thể lực, +35 Độ no, +10 Vui vẻ, -80 Xu)');
-    } else if (type === 'pet') {
-      state.stamina = clamp(state.stamina - 5, 0, 100);
-      state.happy = clamp(state.happy + 18, 0, 100);
-      updateStatUI('🐶 Cún con vẫy đuôi vui mừng! (+18 Vui vẻ, -5 Thể lực)');
-    } else if (type === 'deliver') {
-      if (state.stamina < 20) return updateStatUI('⚠️ Bạn quá mệt để chạy xe giao hàng. Hãy nghỉ ngơi!');
-      state.stamina = clamp(state.stamina - 20, 0, 100);
-      state.hunger = clamp(state.hunger - 12, 0, 100);
-      state.money += 250;
-      updateStatUI('🛵 Giao hàng đúng giờ khắp thành phố! (+250 Xu, -20 Thể lực, -12 Độ no)');
-    } else if (type === 'sleep') {
-      state.stamina = 100;
-      state.hunger = clamp(state.hunger - 15, 10, 100);
-      updateStatUI('🛏️ Chào buổi sáng ngày mới! Thể lực đã hồi đầy 100%.');
+  // 3. Farming Raycast (or nearest plot in front)
+  let targetPlot = null;
+  raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+  const fHits = raycaster.intersectObjects(farmPlots.map(p => p.mesh));
+  if (fHits.length > 0 && fHits[0].distance < 8.5) {
+    targetPlot = fHits[0].object.userData.farmPlot;
+  } else {
+    // Nearest plot within 3.2m
+    let bestD = 3.2;
+    farmPlots.forEach(p => {
+      const dist = Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
+      if (dist < bestD) { bestD = dist; targetPlot = p; }
+    });
+  }
+
+  if (targetPlot) {
+    // Harvest if ready regardless of tool
+    if (targetPlot.crop && targetPlot.stage >= 2) {
+      if (addItemToInventory(targetPlot.crop, 1)) {
+        sfx.playCoin();
+        showToast(`🌾 Thu hoạch thành công ${ITEMS[targetPlot.crop].icon} ${ITEMS[targetPlot.crop].name}!`);
+        targetPlot.crop = null; targetPlot.stage = 0; targetPlot.watered = false;
+        updatePlotVisual(targetPlot);
+      }
+      return;
+    }
+    if (item.id === 'hoe' && !targetPlot.tilled) {
+      if (gameState.stamina < 4) return showToast('⚠️ Hết thể lực! Hãy ăn bánh hoặc đi ngủ.');
+      targetPlot.tilled = true;
+      if (gameState.weather === 'rain') targetPlot.watered = true;
+      gameState.stamina = Math.max(0, gameState.stamina - 4);
+      sfx.playBreak(); updatePlotVisual(targetPlot); updateHUD();
+    } else if (item.type === 'seed' && targetPlot.tilled && !targetPlot.crop) {
+      targetPlot.crop = item.crop; targetPlot.stage = 0; targetPlot.growthTimer = 0;
+      consumeItem(gameState.activeSlot, 1);
+      sfx.playPlace(); updatePlotVisual(targetPlot);
+    } else if (item.id === 'water' && targetPlot.tilled) {
+      if (gameState.stamina < 2) return showToast('⚠️ Hết thể lực!');
+      targetPlot.watered = true;
+      gameState.stamina = Math.max(0, gameState.stamina - 2);
+      sfx.playWater(); updatePlotVisual(targetPlot); updateHUD();
     }
   }
+}
 
-  // Active nav highlight on scroll
-  const sections = document.querySelectorAll('section');
-  const navLinks = document.querySelectorAll('.nav-link');
-  window.addEventListener('scroll', () => {
-    let current = '';
-    sections.forEach(sec => {
-      const top = sec.offsetTop - 120;
-      if (pageYOffset >= top) current = sec.getAttribute('id');
-    });
-    navLinks.forEach(link => {
-      link.classList.remove('active');
-      if (link.getAttribute('href') === '#' + current) {
-        link.classList.add('active');
+function handleRemoveBlock() {
+  raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+  const hits = raycaster.intersectObjects(placedBlocks.map(b => b.mesh), true);
+  if (hits.length > 0 && hits[0].distance < 15) {
+    let root = hits[0].object;
+    while (root.parent && root.parent !== scene) root = root.parent;
+    const idx = placedBlocks.findIndex(b => b.mesh === root);
+    if (idx !== -1) {
+      scene.remove(root);
+      const refund = Math.round(placedBlocks[idx].def.cost * 0.8);
+      gameState.money += refund;
+      placedBlocks.splice(idx, 1);
+      sfx.playBreak(); updateHUD();
+      showToast(`🧹 Đã tháo khối xây dựng (hoàn +${refund} Xu).`);
+    }
+  }
+}
+
+let nearestInteractable = null;
+function handleInteract() {
+  if (gameState.fishing.active) {
+    gameState.fishing.active = false;
+    document.getElementById('fishing-ui').style.display = 'none';
+    return;
+  }
+  if (!nearestInteractable) return;
+  const it = nearestInteractable;
+
+  if (it.type === 'shop') openShopModal();
+  else if (it.type === 'market') openMarketModal();
+  else if (it.type === 'cafe') openCafeModal();
+  else if (it.type === 'board') {
+    openModal(`<div class="modal-header"><h2>📢 Bảng Tin Đồn Phố Nhỏ</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+      <p style="font-size:1.05rem;font-weight:800;color:#7E4E18;background:#FFF5D6;padding:16px;border-radius:14px;">${gameState.rumor.text}</p>
+      <p style="margin-top:12px;font-size:0.86rem;color:var(--muted);">Giá cả ở Quầy Chợ Nông Sản tự động cập nhật theo tin đồn mỗi sáng!</p>`);
+  }
+  else if (it.type === 'bed') sleepToNextDay();
+  else if (it.type === 'fish') {
+    if (gameState.stamina < 6) return showToast('⚠️ Quá mệt để câu cá!');
+    gameState.fishing.active = true;
+    gameState.fishing.pos = 0;
+    document.getElementById('fishing-ui').style.display = 'block';
+    sfx.playWater();
+  }
+  else if (it.type === 'icecream' && truckState.active) {
+    if (gameState.money < 35) return showToast('⚠️ Cần 35 Xu để mua kem!');
+    if (addItemToInventory('icecream', 1)) {
+      gameState.money -= 35;
+      sfx.playCoin(); updateHUD();
+      showToast('🍦 Đã mua Kem Ốc Quế mát lạnh từ xe kem!');
+    }
+  }
+  else if (it.type === 'gift' && giftState.active) {
+    giftState.active = false;
+    beachGift.visible = false;
+    giftState.respawnTimer = 45;
+    const bonus = 40 + Math.floor(Math.random() * 70);
+    gameState.money += bonus;
+    addItemToInventory('seed_fl', 2);
+    sfx.playCoin(); updateHUD();
+    showToast(`🎁 Hộp quà bí ẩn bờ biển! Nhận +${bonus} Xu và 2 Hạt Hoa Pastel!`);
+  }
+  else if (it.type === 'animal') {
+    const a = it.data;
+    a.mood = Math.min(100, a.mood + 22);
+    gameState.happiness = Math.min(100, gameState.happiness + 6);
+    sfx.playPet(); updateHUD();
+    showToast(a.isPet ? '🐱 Mochi rừ rừ hạnh phúc! Bé sẽ đi theo bạn và tìm quà nhé!' : '💕 Thú nuôi rất thích được bạn vuốt ve!');
+  }
+  else if (it.type === 'npc') {
+    const npc = it.data;
+    // Check Delivery Quest!
+    if (gameState.deliveryQuest && gameState.deliveryQuest.targetNpc === npc) {
+      gameState.money += gameState.deliveryQuest.reward;
+      gameState.happiness = Math.min(100, gameState.happiness + 10);
+      gameState.deliveryQuest = null;
+      document.getElementById('quest-banner').style.display = 'none';
+      sfx.playCoin(); updateHUD();
+      showToast(`🎉 Giao hàng thành công cho ${npc.name}! Nhận +150 Xu!`);
+      return;
+    }
+    npc.friendship += 1;
+    const line = npc.lines[npc.friendship % npc.lines.length];
+    sfx.playPet();
+    openModal(`
+      <div class="modal-header"><h2>💬 ${npc.name}</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+      <p style="font-size:1rem;line-height:1.65;background:#FFF;padding:16px;border-radius:16px;border:1.5px solid #EFE7DA;">"${line}"</p>
+      <div style="margin-top:12px;font-size:0.82rem;color:var(--muted);">❤️ Độ thân thiết: Cấp ${npc.friendship}</div>
+    `);
+  }
+}
+
+function resolveFishing() {
+  gameState.fishing.active = false;
+  document.getElementById('fishing-ui').style.display = 'none';
+  gameState.stamina = Math.max(0, gameState.stamina - 5);
+  if (gameState.fishing.pos >= 36 && gameState.fishing.pos <= 64) {
+    addItemToInventory('fish', 1);
+    gameState.happiness = Math.min(100, gameState.happiness + 8);
+    sfx.playCoin();
+    showToast('🐟 Tuyệt vời! Bạn câu được một chú Cá Tươi!');
+  } else {
+    sfx.playWater();
+    showToast('💦 Hụt mất rồi! Chú cá bơi đi mất, thử lại nhé!');
+  }
+  updateHUD();
+}
+
+// ============================================================================
+// 13. MAIN GAME LOOP
+// ============================================================================
+const clock = new THREE.Clock();
+let hudTick = 0;
+
+function updateDayNight(dt) {
+  gameState.timeMinutes += dt * 4.5; // ~1 game hour per 13s real time
+  if (gameState.timeMinutes >= 24 * 60) {
+    gameState.timeMinutes -= 24 * 60;
+    gameState.day += 1;
+    gameState.rumor = RUMORS[Math.floor(Math.random() * RUMORS.length)];
+  }
+  const hr = gameState.timeMinutes / 60;
+  const angle = ((hr - 6) / 24) * Math.PI * 2;
+  sunLight.position.set(Math.cos(angle) * 55, Math.sin(angle) * 55 + 10, 25);
+
+  let skyHex = 0xA6DCEF, sunInt = 1.05, hemiInt = 0.72, lampInt = 0;
+  if (hr >= 6 && hr < 8) { skyHex = 0xFAD4B8; sunInt = 0.85; }
+  else if (hr >= 8 && hr < 16.5) { skyHex = 0xA6DCEF; sunInt = 1.05; }
+  else if (hr >= 16.5 && hr < 19) { skyHex = 0xF5A884; sunInt = 0.75; lampInt = 0.5; }
+  else { skyHex = 0x263159; sunInt = 0.22; hemiInt = 0.34; lampInt = 1.25; }
+
+  if (gameState.weather === 'rain' && hr >= 6 && hr < 19) {
+    skyHex = 0x8FA9BA; sunInt *= 0.65;
+  }
+
+  scene.background.lerp(new THREE.Color(skyHex), dt * 1.5);
+  scene.fog.color.copy(scene.background);
+  sunLight.intensity = THREE.MathUtils.lerp(sunLight.intensity, sunInt, dt * 2);
+  hemiLight.intensity = THREE.MathUtils.lerp(hemiLight.intensity, hemiInt, dt * 2);
+
+  streetLampLights.forEach(l => {
+    l.light.intensity = THREE.MathUtils.lerp(l.light.intensity, lampInt, dt * 2);
+    l.bulbMat.emissiveIntensity = lampInt > 0.2 ? 1.0 : 0.1;
+  });
+}
+
+function updateWorldLabels() {
+  const proj = new THREE.Vector3();
+  const updateTag = (obj, el, yOff, text) => {
+    const dist = obj.position.distanceTo(player.pos);
+    if (dist > 26) { el.style.display = 'none'; return; }
+    proj.copy(obj.position); proj.y += yOff;
+    proj.project(camera);
+    if (proj.z > 1) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    el.style.left = ((proj.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+    el.style.top = ((-proj.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+    if (text) el.textContent = text;
+  };
+  npcs.forEach(n => {
+    const tag = (gameState.deliveryQuest && gameState.deliveryQuest.targetNpc === n)
+      ? `📦 GIAO HÀNG: ${n.name.split(' ')[0]}` : `💬 ${n.name.split(' ')[0]}`;
+    updateTag(n.mesh, n.labelEl, 2.05, tag);
+  });
+  animals.forEach(a => {
+    const moodEmoji = a.mood >= 80 ? '❤️' : (a.mood >= 50 ? '😊' : '😴');
+    const txt = a.isPet ? `🐱 Mochi ${moodEmoji}` : (a.type === 'chicken' ? '🐔' : '🐑');
+    updateTag(a.mesh, a.labelEl, a.isPet ? 1.15 : 1.05, txt);
+  });
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const now = clock.elapsedTime;
+
+  if (gameState.started && !modalBackdrop.classList.contains('open')) {
+    updateDayNight(dt);
+
+    // Passive Cozy Stats drain
+    gameState.hunger = Math.max(0, gameState.hunger - dt * 0.22);
+    if (gameState.hunger < 15) gameState.happiness = Math.max(0, gameState.happiness - dt * 0.25);
+
+    // Player Movement
+    let fwd = 0, side = 0;
+    if (keys['w'] || keys['arrowup']) fwd += 1;
+    if (keys['s'] || keys['arrowdown']) fwd -= 1;
+    if (keys['a'] || keys['arrowleft']) side -= 1;
+    if (keys['d'] || keys['arrowright']) side += 1;
+
+    const sprinting = keys['shift'] && gameState.stamina > 5;
+    const baseSpeed = gameState.onScooter ? 13.5 : (sprinting ? 9.2 : 6.0);
+    const moveDir = new THREE.Vector3();
+    if (fwd !== 0 || side !== 0) {
+      const sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
+      moveDir.x = -sinY * fwd + cosY * side;
+      moveDir.z = -cosY * fwd - sinY * side;
+      moveDir.normalize();
+
+      const nextX = THREE.MathUtils.clamp(player.pos.x + moveDir.x * baseSpeed * dt, -52, 52);
+      const nextZ = THREE.MathUtils.clamp(player.pos.z + moveDir.z * baseSpeed * dt, -34, 48);
+
+      // Simple AABB collision check
+      let blocked = false;
+      for (const c of colliders) {
+        if (Math.abs(nextX - c.x) < c.hw && Math.abs(nextZ - c.z) < c.hd) { blocked = true; break; }
+      }
+      // Pond water check
+      if (Math.hypot(nextX - (-28), nextZ - 14) < 7.5) blocked = true;
+
+      if (!blocked) { player.pos.x = nextX; player.pos.z = nextZ; }
+
+      // Rotate character towards movement in TPS
+      const targetAngle = Math.atan2(moveDir.x, moveDir.z);
+      if (gameState.cameraMode === 'TPS') {
+        let diff = targetAngle - player.mesh.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        player.mesh.rotation.y += diff * dt * 10;
+      }
+
+      player.walkTime += dt * (gameState.onScooter ? 4 : 11);
+      player.stepTimer -= dt;
+      if (player.stepTimer <= 0) {
+        if (gameState.onScooter) {
+          spawnDust(player.pos);
+          player.stepTimer = 0.14;
+        } else {
+          sfx.playStep();
+          player.stepTimer = sprinting ? 0.28 : 0.4;
+        }
+      }
+      if (sprinting && !gameState.onScooter) gameState.stamina = Math.max(0, gameState.stamina - dt * 2.5);
+    }
+
+    // Jump & Gravity
+    if (keys[' '] && player.onGround && !gameState.fishing.active) {
+      player.vel.y = 7.8; player.onGround = false;
+    }
+    player.vel.y -= 21 * dt;
+    player.pos.y += player.vel.y * dt;
+    if (player.pos.y <= 0) { player.pos.y = 0; player.vel.y = 0; player.onGround = true; }
+
+    player.mesh.position.copy(player.pos);
+    if (gameState.onScooter) player.mesh.position.y += 0.25;
+
+    // Chibi limb animation
+    const { legL, legR, armL, armR } = player.mesh.userData;
+    const swing = (fwd !== 0 || side !== 0) && !gameState.onScooter ? Math.sin(player.walkTime) * 0.65 : 0;
+    legL.rotation.x = swing; legR.rotation.x = -swing;
+    armL.rotation.x = -swing * 0.8; armR.rotation.x = swing * 0.8;
+
+    // Camera Positioning (Smooth TPS / FPS)
+    if (gameState.cameraMode === 'FPS') {
+      camera.position.set(player.pos.x, player.pos.y + 1.55, player.pos.z);
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = player.yaw;
+      camera.rotation.x = player.pitch;
+      // Tactile FPS hand bob & swing
+      const bob = (fwd !== 0 || side !== 0) ? Math.sin(player.walkTime) * 0.025 : 0;
+      if (fpsSwing > 0) fpsSwing = Math.max(0, fpsSwing - dt * 4.5);
+      fpsHandGroup.position.set(0.42, -0.34 + bob - Math.sin(fpsSwing * Math.PI) * 0.08, -0.62 - Math.sin(fpsSwing * Math.PI) * 0.14);
+      fpsHandGroup.rotation.x = -Math.sin(fpsSwing * Math.PI) * 0.9;
+    } else {
+      const dist = gameState.onScooter ? 7.2 : 5.8;
+      const camX = player.pos.x + Math.sin(player.yaw) * Math.cos(player.pitch) * dist;
+      const camY = Math.max(1.2, player.pos.y + 2.3 - Math.sin(player.pitch) * dist);
+      const camZ = player.pos.z + Math.cos(player.yaw) * Math.cos(player.pitch) * dist;
+      camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 1 - Math.exp(-12 * dt));
+      camera.lookAt(player.pos.x, player.pos.y + 1.35, player.pos.z);
+    }
+
+    // Build Mode Ghost Update
+    if (gameState.buildMode && ghostMesh) {
+      const pt = getLookPoint(14);
+      ghostMesh.position.set(
+        gameState.gridSnap ? Math.round(pt.x / 2) * 2 : pt.x,
+        0,
+        gameState.gridSnap ? Math.round(pt.z / 2) * 2 : pt.z
+      );
+      ghostMesh.rotation.y = gameState.buildRot;
+    }
+
+    // Crop real-time growth (if watered)
+    farmPlots.forEach(p => {
+      if (p.crop && p.watered && p.stage < 2) {
+        p.growthTimer += dt;
+        if (p.growthTimer >= 16) { // Grows every 16s when watered!
+          p.growthTimer = 0; p.stage += 1;
+          updatePlotVisual(p);
+        }
       }
     });
-  });
+
+    // NPCs Schedule Movement
+    npcs.forEach(n => {
+      if (n.wait > 0) { n.wait -= dt; return; }
+      const wp = n.waypoints[n.wpIdx];
+      const dx = wp[0] - n.mesh.position.x, dz = wp[1] - n.mesh.position.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 0.6) {
+        n.wpIdx = (n.wpIdx + 1) % n.waypoints.length;
+        n.wait = 2 + Math.random() * 3;
+      } else {
+        const sp = 2.1 * dt;
+        n.mesh.position.x += (dx / d) * sp;
+        n.mesh.position.z += (dz / d) * sp;
+        n.mesh.rotation.y = Math.atan2(dx, dz);
+        const s = Math.sin(now * 8) * 0.45;
+        n.mesh.userData.legL.rotation.x = s;
+        n.mesh.userData.legR.rotation.x = -s;
+      }
+    });
+
+    // Animals & Pet Mochi Mood/Gift AI
+    animals.forEach(a => {
+      if (a.isPet && a.mood >= 65) {
+        // Happy pet follows player!
+        const dPlayer = Math.hypot(player.pos.x - a.mesh.position.x, player.pos.z - a.mesh.position.z);
+        if (dPlayer > 2.6 && dPlayer < 24) {
+          const dx = player.pos.x - a.mesh.position.x, dz = player.pos.z - a.mesh.position.z;
+          a.mesh.position.x += (dx / dPlayer) * 4.2 * dt;
+          a.mesh.position.z += (dz / dPlayer) * 4.2 * dt;
+          a.mesh.rotation.y = Math.atan2(dx, dz);
+          a.mesh.position.y = Math.abs(Math.sin(now * 10)) * 0.14;
+        }
+        // Pet finds random gifts!
+        a.giftTimer -= dt;
+        if (a.giftTimer <= 0) {
+          a.giftTimer = 32 + Math.random() * 18;
+          const giftCoins = 20 + Math.floor(Math.random() * 35);
+          gameState.money += giftCoins;
+          sfx.playCoin();
+          showToast(`🐱 Mochi vui vẻ vừa đào được +${giftCoins} Xu mang về tặng bạn!`);
+        }
+      } else {
+        if (a.wait > 0) { a.wait -= dt; }
+        else {
+          const dx = a.target.x - a.mesh.position.x, dz = a.target.z - a.mesh.position.z;
+          const d = Math.hypot(dx, dz);
+          if (d < 0.4) {
+            a.target.set(a.home.x + (Math.random()-0.5)*7, 0, a.home.z + (Math.random()-0.5)*7);
+            a.wait = 1.5 + Math.random()*3;
+          } else {
+            a.mesh.position.x += (dx / d) * 1.4 * dt;
+            a.mesh.position.z += (dz / d) * 1.4 * dt;
+            a.mesh.rotation.y = Math.atan2(dx, dz);
+            a.mesh.position.y = Math.abs(Math.sin(now * 9)) * 0.1;
+          }
+        }
+      }
+    });
+
+    // Random Event: Ice Cream Truck
+    if (!truckState.active) {
+      truckState.timer -= dt;
+      if (truckState.timer <= 0) {
+        truckState.active = true;
+        iceCreamTruck.visible = true;
+        iceCreamTruck.position.set(-48, 0, -10);
+        showToast('🍦 Xe bán kem đang chạy ngang phố chính! Lại gần nhấn [E] mua kem nhé!');
+      }
+    } else {
+      iceCreamTruck.position.x += 4.2 * dt;
+      truckState.noteTimer -= dt;
+      if (truckState.noteTimer <= 0) {
+        truckState.noteTimer = 0.42;
+        if (iceCreamTruck.position.distanceTo(player.pos) < 30) {
+          sfx.playIceCreamNote(truckState.noteIdx++);
+        }
+      }
+      if (iceCreamTruck.position.x > 48) {
+        truckState.active = false;
+        iceCreamTruck.visible = false;
+        truckState.timer = 40 + Math.random() * 25;
+      }
+    }
+
+    // Random Event: Beach Gift Box bobbing & respawn
+    if (giftState.active) {
+      beachGift.position.y = 0.15 + Math.sin(now * 3) * 0.12;
+      beachGift.rotation.y += dt * 1.2;
+    } else {
+      giftState.respawnTimer -= dt;
+      if (giftState.respawnTimer <= 0) {
+        giftState.active = true;
+        beachGift.visible = true;
+        beachGift.position.set((Math.random()-0.5)*40, 0.1, 36 + Math.random()*5);
+        showToast('🎁 Có một Hộp Quà Bí Ẩn vừa trôi dạt vào Bãi Biển phía Nam!');
+      }
+    }
+
+    // Fishing Minigame Marker
+    if (gameState.fishing.active) {
+      gameState.fishing.pos += gameState.fishing.dir * gameState.fishing.speed * 65 * dt;
+      if (gameState.fishing.pos >= 94) { gameState.fishing.pos = 94; gameState.fishing.dir = -1; }
+      if (gameState.fishing.pos <= 0) { gameState.fishing.pos = 0; gameState.fishing.dir = 1; }
+      document.getElementById('fish-marker').style.left = gameState.fishing.pos + '%';
+    }
+
+    // Nearest Interactable Check
+    nearestInteractable = null;
+    let bestDist = Infinity;
+    for (const it of interactables) {
+      if (it.type === 'icecream' && !truckState.active) continue;
+      if (it.type === 'gift' && !giftState.active) continue;
+      const d = Math.hypot(it.mesh.position.x - player.pos.x, it.mesh.position.z - player.pos.z);
+      if (d < it.radius && d < bestDist) { bestDist = d; nearestInteractable = it; }
+    }
+    const promptEl = document.getElementById('interact-prompt');
+    if (nearestInteractable && !gameState.fishing.active) {
+      promptEl.style.display = 'flex';
+      document.getElementById('interact-text').textContent = nearestInteractable.label;
+    } else {
+      promptEl.style.display = 'none';
+    }
+
+    // Weather particles & Clouds & Fountain
+    clouds.forEach(c => { c.position.x += dt * 0.8; if (c.position.x > 70) c.position.x = -70; });
+    fountainJet.position.y = 2.4 + Math.sin(now * 6) * 0.28;
+    ocean.position.y = -0.04 + Math.sin(now * 2) * 0.05;
+
+    if (rainPoints.visible) {
+      const pos = rainPoints.geometry.attributes.position.array;
+      for (let i = 0; i < rainCount; i++) {
+        pos[i*3+1] -= 26 * dt;
+        if (pos[i*3+1] < 0) {
+          pos[i*3] = player.pos.x + (Math.random()-0.5)*50;
+          pos[i*3+1] = 24 + Math.random()*8;
+          pos[i*3+2] = player.pos.z + (Math.random()-0.5)*50;
+        }
+      }
+      rainPoints.geometry.attributes.position.needsUpdate = true;
+    }
+    if (leafPoints.visible) {
+      const pos = leafPoints.geometry.attributes.position.array;
+      for (let i = 0; i < leafCount; i++) {
+        pos[i*3] += 3.5 * dt;
+        pos[i*3+1] -= 1.8 * dt;
+        if (pos[i*3+1] < 0) {
+          pos[i*3] = player.pos.x - 25 + Math.random()*30;
+          pos[i*3+1] = 14 + Math.random()*8;
+          pos[i*3+2] = player.pos.z + (Math.random()-0.5)*45;
+        }
+      }
+      leafPoints.geometry.attributes.position.needsUpdate = true;
+    }
+
+    // Dust puffs update
+    for (let i = dustPuffs.length - 1; i >= 0; i--) {
+      const dp = dustPuffs[i];
+      dp.life -= dt;
+      dp.mesh.scale.addScalar(dt * 1.6);
+      dp.mesh.material.opacity = Math.max(0, dp.life);
+      if (dp.life <= 0) { scene.remove(dp.mesh); dustPuffs.splice(i, 1); }
+    }
+
+    updateWorldLabels();
+    hudTick += dt;
+    if (hudTick >= 0.25) { hudTick = 0; updateHUD(); }
+  }
+
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+animate();
 </script>
 </body>
 </html>
-Đang hiển thị GDD_Sunnyvale_Life_3D_Cute.html.
+Đang hiển thị Sunnyvale_Life_3D_Playable.html.

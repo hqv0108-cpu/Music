@@ -1,35 +1,34 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dạ Khúc Trên Mái Cổ — Sân Thượng & Thành Phố 17 Tòa Nhà</title>
-
-  <!-- Google Fonts hỗ trợ tiếng Việt đầy đủ -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
-    rel="stylesheet"
-  />
-
+  <title>Game Design Document (GDD) — Sunnyvale: Open-World 3D Cute Life Sim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --indigo-deep: #0b0e24;
-      --indigo-night: #17153b;
-      --violet-mystic: #4c2a85;
-      --violet-soft: #9d7fe8;
-      --warm-gold: #fbbf24;
-      --warm-gold-soft: #fde68a;
-      --moon-silver: #f1f5f9;
-      --glass-bg: rgba(15, 16, 40, 0.46);
-      --glass-bg-strong: rgba(12, 13, 34, 0.78);
-      --glass-border: rgba(255, 255, 255, 0.16);
-      --glass-border-hover: rgba(253, 230, 138, 0.5);
-      --font-script: 'Dancing Script', cursive;
-      --font-serif: 'Playfair Display', Georgia, serif;
-      --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      --bg-main: #FFFBF4;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F6F1E7;
+      --primary: #4CAF82;
+      --primary-dark: #358A63;
+      --primary-light: #E6F6EE;
+      --accent-peach: #FF8E6E;
+      --accent-peach-light: #FFF0EB;
+      --accent-sky: #58B4E3;
+      --accent-sky-light: #EBF7FD;
+      --accent-sun: #F4B942;
+      --accent-sun-light: #FEF7E6;
+      --accent-lavender: #9B7EDE;
+      --accent-lavender-light: #F3EEFC;
+      --text-main: #2F3437;
+      --text-muted: #66707A;
+      --border: #EAE3D5;
+      --shadow: 0 8px 24px rgba(85, 72, 50, 0.06);
+      --radius: 20px;
+      --radius-sm: 12px;
     }
 
     * {
@@ -40,2856 +39,1249 @@
 
     html {
       scroll-behavior: smooth;
-      background-color: var(--indigo-deep);
     }
 
     body {
-      width: 100%;
-      min-height: 200vh;
-      overflow-x: hidden;
-      background-color: var(--indigo-deep);
-      color: var(--moon-silver);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.7;
+      background-image: radial-gradient(#EAE3D5 1px, transparent 1px);
+      background-size: 28px 28px;
     }
 
-    /* Custom page scrollbar */
-    ::-webkit-scrollbar {
-      width: 7px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #090b1d;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, rgba(167, 139, 250, 0.45), rgba(251, 191, 36, 0.4));
-      border-radius: 999px;
-    }
-
-    /* ======================================================
-       1. HERO SECTION — SÂN THƯỢNG CỔ TÍCH (100VH)
-    ====================================================== */
-    .hero-section {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-      min-height: 620px;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 66% 27%, rgba(241, 245, 249, 0.28) 0%, rgba(157, 127, 232, 0.14) 18%, transparent 45%),
-        radial-gradient(ellipse at 25% 85%, rgba(251, 191, 36, 0.14) 0%, transparent 45%),
-        linear-gradient(180deg, #090b1d 0%, #1a1642 48%, #271b52 78%, #13112b 100%);
-    }
-
-    .fallback-moon {
-      position: absolute;
-      top: 10%;
-      right: 19%;
-      width: min(29vw, 300px);
-      height: min(29vw, 300px);
-      border-radius: 50%;
-      background: radial-gradient(circle at 38% 35%, #ffffff 0%, #e5e9f7 45%, #c7c9e6 78%, rgba(167, 139, 250, 0.25) 100%);
-      box-shadow:
-        0 0 60px rgba(241, 245, 249, 0.45),
-        0 0 130px rgba(167, 139, 250, 0.35),
-        inset -22px -18px 42px rgba(91, 76, 140, 0.28);
-      opacity: 0.92;
-      transition: opacity 0.6s ease;
-      pointer-events: none;
-    }
-
-    .hero-section.has-bg-image .fallback-moon {
-      opacity: 0;
-    }
-
-    #bg-image {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      opacity: 0;
-      transition: opacity 0.8s ease;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .hero-section.has-bg-image #bg-image {
-      opacity: 1;
-    }
-
-    /* Seamless gradient fade at bottom of Hero into the Night City */
-    .hero-vignette {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-      background:
-        radial-gradient(circle at 50% 44%, transparent 50%, rgba(8, 10, 26, 0.38) 100%),
-        linear-gradient(180deg, rgba(8, 10, 26, 0.22) 0%, transparent 18%, transparent 76%, rgba(11, 13, 34, 0.82) 94%, #0b0d22 100%);
-    }
-
-    #ambient-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 3;
-    }
-
-    /* Interactive Sky Layer inside Hero */
-    #sky-stage {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .celestial-track {
-      position: absolute;
-      top: 0;
-      left: 0;
-      pointer-events: auto;
-      cursor: pointer;
-      will-change: transform;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 56px;
-      height: 56px;
-      margin-left: -28px;
-      margin-top: -28px;
-      z-index: 12;
-    }
-
-    .celestial-track:hover,
-    .celestial-track.is-hovered {
-      z-index: 40;
-    }
-
-    .celestial-visual {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-    }
-
-    .celestial-track:hover .celestial-visual,
-    .celestial-track.is-hovered .celestial-visual {
-      transform: scale(1.42);
-    }
-
-    /* Shooting Star */
-    .star-shape {
-      position: relative;
-      width: 16px;
-      height: 16px;
-      transform: rotate(var(--star-angle, 148deg));
-    }
-
-    .star-tail {
-      position: absolute;
-      top: 50%;
-      right: 7px;
-      width: var(--tail-len, 84px);
-      height: 2.2px;
-      transform: translateY(-50%);
-      border-radius: 999px;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(196, 181, 253, 0.38) 45%, rgba(241, 245, 249, 0.85) 85%, #ffffff 100%);
-      filter: drop-shadow(0 0 6px rgba(226, 232, 240, 0.75));
-      transition: width 0.35s ease;
-    }
-
-    .star-core {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 10px;
-      height: 10px;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, #fde68a 52%, rgba(196, 181, 253, 0) 100%);
-      box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.9), 0 0 22px 6px rgba(196, 181, 253, 0.65);
-    }
-
-    .star-spark {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 22px;
-      height: 22px;
-      transform: translate(-50%, -50%);
-      opacity: 0.9;
-    }
-
-    .celestial-track.type-star:hover .star-core,
-    .celestial-track.type-star.is-playing .star-core {
-      box-shadow: 0 0 16px 5px rgba(255, 255, 255, 1), 0 0 34px 12px rgba(251, 191, 36, 0.78), 0 0 54px 18px rgba(167, 139, 250, 0.55);
-    }
-
-    /* Dandelion Seed */
-    .dandelion-svg {
-      width: 32px;
-      height: 42px;
-      overflow: visible;
-      filter: drop-shadow(0 0 7px rgba(253, 230, 138, 0.75)) drop-shadow(0 0 14px rgba(196, 181, 253, 0.45));
-      animation: gentleSway var(--sway-dur, 4.5s) ease-in-out infinite alternate;
-    }
-
-    .celestial-track.type-dandelion:hover .dandelion-svg,
-    .celestial-track.type-dandelion.is-playing .dandelion-svg {
-      filter: drop-shadow(0 0 12px rgba(254, 240, 138, 1)) drop-shadow(0 0 26px rgba(251, 191, 36, 0.85)) drop-shadow(0 0 40px rgba(167, 139, 250, 0.65));
-    }
-
-    @keyframes gentleSway {
-      0% { transform: rotate(-11deg); }
-      100% { transform: rotate(13deg); }
-    }
-
-    .playing-ring {
-      position: absolute;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(253, 230, 138, 0.85);
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.55);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .celestial-track.is-playing .playing-ring {
-      opacity: 1;
-      animation: pulseRing 2.2s ease-out infinite;
-    }
-
-    @keyframes pulseRing {
-      0% { transform: scale(0.75); opacity: 0.9; }
-      100% { transform: scale(1.9); opacity: 0; }
-    }
-
-    .track-micro-badge {
-      position: absolute;
-      bottom: 3px;
-      right: 5px;
-      font-size: 9px;
-      font-weight: 600;
-      color: rgba(253, 230, 138, 0.82);
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
-      pointer-events: none;
-      opacity: 0.65;
-      transition: opacity 0.25s ease;
-    }
-
-    .celestial-track:hover .track-micro-badge {
-      opacity: 0;
-    }
-
-    /* Glass Tooltip for Sky Objects */
-    .track-tooltip {
-      position: absolute;
-      bottom: calc(100% + 6px);
-      left: 50%;
-      transform: translateX(-50%) translateY(8px) scale(0.94);
-      white-space: nowrap;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(14, 15, 38, 0.86);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(253, 230, 138, 0.45);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(167, 139, 250, 0.25);
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .celestial-track.tooltip-below .track-tooltip {
-      bottom: auto;
-      top: calc(100% + 6px);
-      transform: translateX(-50%) translateY(-8px) scale(0.94);
-    }
-
-    .celestial-track:hover .track-tooltip,
-    .celestial-track.is-hovered .track-tooltip {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
-
-    .tooltip-num {
-      color: var(--warm-gold-soft);
-      font-family: var(--font-serif);
+    h1, h2, h3, h4 {
+      font-family: 'Quicksand', 'Nunito', sans-serif;
       font-weight: 700;
-      font-size: 13px;
+      color: #24292E;
+      line-height: 1.3;
     }
 
-    /* Minimal Top-Left Hero Badge (kept ultra-clean to preserve original artwork) */
-    .album-header {
-      position: absolute;
-      top: 22px;
-      left: 26px;
-      z-index: 30;
-      padding: 12px 20px;
-      border-radius: 18px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 10px 30px rgba(4, 6, 18, 0.3);
-      max-width: 300px;
-    }
-
-    .album-eyebrow {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.22em;
-      color: var(--warm-gold-soft);
-      margin-bottom: 2px;
+    /* Layout */
+    .layout {
       display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .album-title {
-      font-family: var(--font-script);
-      font-size: 30px;
-      line-height: 1.1;
-      font-weight: 700;
-      background: linear-gradient(120deg, #ffffff 10%, #fde68a 60%, #d8b4fe 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    /* Scroll Down Cue at Bottom Center of Hero */
-    .scroll-cue {
-      position: absolute;
-      bottom: 26px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 30;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 22px;
-      border-radius: 999px;
-      background: rgba(14, 15, 40, 0.56);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(253, 230, 138, 0.36);
-      color: #fffbeb;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(167, 139, 250, 0.22);
-      transition: all 0.28s ease;
-      white-space: nowrap;
-    }
-
-    .scroll-cue:hover {
-      background: rgba(34, 28, 78, 0.78);
-      border-color: rgba(253, 230, 138, 0.7);
-      transform: translateX(-50%) translateY(-2px);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 24px rgba(251, 191, 36, 0.28);
-    }
-
-    .scroll-arrow {
-      display: inline-block;
-      color: var(--warm-gold-soft);
-      font-size: 15px;
-      animation: bounceDown 1.8s ease-in-out infinite;
-    }
-
-    @keyframes bounceDown {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(4px); }
-    }
-
-    /* ======================================================
-       FIXED COMPACT CONTROLS (TOP-RIGHT & BACK-TO-ROOFTOP)
-    ====================================================== */
-    .ui-layer {
-      transition: opacity 0.4s ease, transform 0.4s ease;
-    }
-
-    body.ui-hidden .ui-layer {
-      opacity: 0;
-      pointer-events: none !important;
-      transform: translateY(-6px);
-    }
-
-    .control-dock {
-      position: fixed;
-      top: 22px;
-      right: 24px;
-      z-index: 45;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .glass-btn {
-      appearance: none;
-      border: 1px solid var(--glass-border);
-      background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: var(--moon-silver);
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 9px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      box-shadow: 0 8px 22px rgba(5, 7, 20, 0.32);
-      transition: all 0.25s ease;
-    }
-
-    .glass-btn:hover {
-      background: rgba(34, 28, 78, 0.74);
-      border-color: var(--glass-border-hover);
-      transform: translateY(-1px);
-    }
-
-    .glass-btn.is-active {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.55), rgba(251, 191, 36, 0.28));
-      border-color: rgba(253, 230, 138, 0.65);
-      color: #fffbeb;
-    }
-
-    .glass-btn svg {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
-    }
-
-    .restore-ui-btn {
-      position: fixed;
-      bottom: 22px;
-      right: 24px;
-      z-index: 60;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(10px);
-    }
-
-    body.ui-hidden .restore-ui-btn {
-      opacity: 0.82;
-      pointer-events: auto;
-      transform: translateY(0);
-    }
-
-    /* Floating "Quay lại Sân thượng ↑" button when inside City Section */
-    .back-to-rooftop {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 46;
-      text-decoration: none;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: rgba(18, 17, 48, 0.78);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(253, 230, 138, 0.45);
-      color: #fffbeb;
-      font-size: 12.5px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 10px 30px rgba(4, 6, 20, 0.5), 0 0 18px rgba(167, 139, 250, 0.25);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(18px);
-      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .back-to-rooftop.is-visible {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0);
-    }
-
-    .back-to-rooftop:hover {
-      background: rgba(45, 34, 96, 0.9);
-      border-color: rgba(253, 230, 138, 0.8);
-      transform: translateY(-2px);
-    }
-
-    /* ======================================================
-       2. CITY SECTION — THÀNH PHỐ 17 TÒA NHÀ
-    ====================================================== */
-    .city-section {
-      position: relative;
-      width: 100%;
-      min-height: 100vh;
-      padding: 84px 24px 110px;
-      background:
-        radial-gradient(ellipse 80% 42% at 50% 0%, rgba(76, 42, 133, 0.38) 0%, transparent 70%),
-        radial-gradient(circle at 18% 36%, rgba(139, 92, 246, 0.14) 0%, transparent 40%),
-        radial-gradient(circle at 82% 55%, rgba(251, 191, 36, 0.1) 0%, transparent 42%),
-        linear-gradient(180deg, #0b0d22 0%, #141335 32%, #1b1742 68%, #0e0e26 100%);
-      overflow: hidden;
-    }
-
-    /* Subtle starfield backdrop for City */
-    .city-stars {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(1.5px 1.5px at 12% 14%, rgba(255,255,255,0.7), transparent),
-        radial-gradient(1.2px 1.2px at 28% 8%, rgba(253,230,138,0.65), transparent),
-        radial-gradient(1.8px 1.8px at 45% 18%, rgba(226,232,240,0.6), transparent),
-        radial-gradient(1.2px 1.2px at 66% 10%, rgba(255,255,255,0.75), transparent),
-        radial-gradient(1.6px 1.6px at 84% 16%, rgba(253,230,138,0.6), transparent),
-        radial-gradient(1.2px 1.2px at 92% 28%, rgba(216,180,254,0.65), transparent),
-        radial-gradient(1.4px 1.4px at 7% 32%, rgba(226,232,240,0.5), transparent);
-      opacity: 0.85;
-    }
-
-    .city-container {
-      position: relative;
-      z-index: 5;
       max-width: 1380px;
       margin: 0 auto;
+      padding: 24px;
+      gap: 28px;
     }
 
-    .city-header {
-      text-align: center;
-      max-width: 680px;
-      margin: 0 auto 48px;
-    }
-
-    .city-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(253, 230, 138, 0.3);
-      color: var(--warm-gold-soft);
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-
-    .city-title {
-      font-family: var(--font-script);
-      font-size: clamp(36px, 5vw, 54px);
-      font-weight: 700;
-      line-height: 1.15;
-      background: linear-gradient(120deg, #ffffff 10%, #fde68a 55%, #d8b4fe 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 18px rgba(167, 139, 250, 0.28));
-    }
-
-    .city-desc {
-      margin-top: 10px;
-      font-size: 14px;
-      line-height: 1.65;
-      color: rgba(226, 232, 240, 0.78);
-      font-weight: 300;
-    }
-
-    /* Two Dreamy Streets / Districts of the 17 Buildings */
-    .city-district {
-      position: relative;
-      margin-bottom: 54px;
-    }
-
-    .district-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-      padding: 0 8px;
-      font-size: 12px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(253, 230, 138, 0.78);
-    }
-
-    .district-label span.line {
-      flex: 1;
-      height: 1px;
-      margin: 0 14px;
-      background: linear-gradient(90deg, rgba(253, 230, 138, 0.3), rgba(167, 139, 250, 0.18), transparent);
-    }
-
-    .skyline-row {
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px 8px;
-      padding: 46px 14px 0;
-      border-bottom: 2px solid rgba(253, 230, 138, 0.22);
-      background: radial-gradient(ellipse 90% 45% at 50% 100%, rgba(251, 191, 36, 0.11) 0%, transparent 72%);
-      border-radius: 28px 28px 6px 6px;
-    }
-
-    /* Glowing cobblestone ground strip */
-    .skyline-row::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -8px;
-      height: 8px;
-      background: linear-gradient(180deg, rgba(167, 139, 250, 0.22), transparent);
-      pointer-events: none;
-    }
-
-    /* Individual Building Card (SVG Architecture) */
-    .building-unit {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      width: var(--b-width, 140px);
-      cursor: pointer;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-      z-index: 4;
-      outline: none;
-    }
-
-    .building-unit:hover,
-    .building-unit:focus-visible {
-      transform: translateY(-10px) scale(1.04);
-      z-index: 30;
-    }
-
-    .building-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      overflow: visible;
-      filter: drop-shadow(0 12px 22px rgba(4, 6, 18, 0.72));
-      transition: filter 0.35s ease;
-    }
-
-    .building-unit:hover .building-svg,
-    .building-unit:focus-visible .building-svg {
-      filter:
-        drop-shadow(0 0 14px rgba(253, 230, 138, 0.78))
-        drop-shadow(0 0 30px rgba(167, 139, 250, 0.58))
-        drop-shadow(0 16px 26px rgba(4, 6, 18, 0.85));
-    }
-
-    .building-unit.is-playing .building-svg {
-      filter:
-        drop-shadow(0 0 18px rgba(251, 191, 36, 0.9))
-        drop-shadow(0 0 38px rgba(167, 139, 250, 0.7));
-    }
-
-    /* Window illumination on hover & playing */
-    .building-svg .win-pane {
-      transition: fill 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
-      opacity: 0.72;
-    }
-
-    .building-unit:hover .building-svg .win-pane,
-    .building-unit:focus-visible .building-svg .win-pane,
-    .building-unit.is-playing .building-svg .win-pane {
-      fill: #fef08a !important;
-      opacity: 1 !important;
-      filter: drop-shadow(0 0 6px #fde047);
-    }
-
-    .building-unit.is-playing .building-svg .win-pane {
-      animation: windowPulse 1.6s ease-in-out infinite alternate;
-    }
-
-    @keyframes windowPulse {
-      0% { opacity: 0.82; }
-      100% { opacity: 1; }
-    }
-
-    /* Small track number plaque at base of building */
-    .building-plaque {
-      position: absolute;
-      bottom: 6px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: rgba(10, 12, 30, 0.78);
-      border: 1px solid rgba(253, 230, 138, 0.32);
-      color: var(--warm-gold-soft);
-      font-family: var(--font-serif);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      pointer-events: none;
-      transition: all 0.28s ease;
-    }
-
-    .building-unit:hover .building-plaque,
-    .building-unit.is-playing .building-plaque {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.92), rgba(167, 139, 250, 0.92));
-      color: #0e1026;
-      border-color: #ffffff;
-    }
-
-    /* Glass Tooltip above Building */
-    .building-tooltip {
-      position: absolute;
-      bottom: calc(100% + 12px);
-      left: 50%;
-      transform: translateX(-50%) translateY(10px) scale(0.94);
-      padding: 9px 15px;
-      border-radius: 16px;
-      background: rgba(14, 15, 40, 0.9);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(253, 230, 138, 0.5);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58), 0 0 20px rgba(167, 139, 250, 0.28);
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      text-align: center;
-      z-index: 45;
-    }
-
-    .building-unit:hover .building-tooltip,
-    .building-unit:focus-visible .building-tooltip {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
-
-    .bt-top {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #ffffff;
-    }
-
-    .bt-num {
-      color: var(--warm-gold-soft);
-      font-family: var(--font-serif);
-    }
-
-    .bt-sub {
-      font-size: 10.5px;
-      color: rgba(216, 180, 254, 0.88);
-      margin-top: 2px;
-    }
-
-    /* Rooftop Equalizer & Music Notes when a Building's Track is Playing */
-    .rooftop-beat {
-      position: absolute;
-      top: -34px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: flex-end;
-      gap: 4px;
-      height: 28px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(15, 16, 42, 0.72);
-      border: 1px solid rgba(253, 230, 138, 0.5);
-      box-shadow: 0 0 22px rgba(251, 191, 36, 0.5);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.35s ease;
-    }
-
-    .building-unit.is-playing .rooftop-beat {
-      opacity: 1;
-    }
-
-    .rooftop-beat span {
-      width: 3.5px;
-      height: 6px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #ffffff 0%, #fde68a 45%, #c084fc 100%);
-      box-shadow: 0 0 8px rgba(253, 230, 138, 0.8);
-    }
-
-    .building-unit.is-playing .rooftop-beat span {
-      animation: roofBounce 0.75s ease-in-out infinite alternate;
-    }
-    .building-unit.is-playing .rooftop-beat span:nth-child(2) { animation-delay: 0.18s; }
-    .building-unit.is-playing .rooftop-beat span:nth-child(3) { animation-delay: 0.36s; }
-    .building-unit.is-playing .rooftop-beat span:nth-child(4) { animation-delay: 0.12s; }
-    .building-unit.is-playing .rooftop-beat span:nth-child(5) { animation-delay: 0.28s; }
-
-    @keyframes roofBounce {
-      0% { height: 5px; }
-      100% { height: 20px; }
-    }
-
-    .rooftop-note {
-      position: absolute;
-      top: -42px;
-      left: 50%;
-      font-size: 15px;
-      color: var(--warm-gold-soft);
-      text-shadow: 0 0 12px rgba(251, 191, 36, 0.9);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .building-unit.is-playing .rooftop-note {
-      animation: floatNote 2.4s ease-out infinite;
-    }
-
-    .building-unit.is-playing .rooftop-note.note-2 {
-      animation-delay: 1.2s;
-      color: #e9d5ff;
-    }
-
-    @keyframes floatNote {
-      0% { transform: translate(-50%, 6px) scale(0.8); opacity: 0; }
-      25% { opacity: 0.95; }
-      100% { transform: translate(calc(-50% + 18px), -34px) scale(1.15); opacity: 0; }
-    }
-
-    /* Footer return link inside City */
-    .city-footer {
-      text-align: center;
-      margin-top: 24px;
-    }
-
-    .city-footer-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 22px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(253, 230, 138, 0.35);
-      color: #fffbeb;
-      text-decoration: none;
-      font-size: 13px;
-      transition: all 0.25s ease;
-    }
-
-    .city-footer-btn:hover {
-      background: rgba(124, 58, 237, 0.35);
-      border-color: rgba(253, 230, 138, 0.72);
-      transform: translateY(-2px);
-    }
-
-    /* ======================================================
-       3. MINI PLAYER (BOTTOM-LEFT)
-    ====================================================== */
-    .mini-player {
-      position: fixed;
-      bottom: 24px;
-      left: 24px;
-      z-index: 46;
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      padding: 9px 16px 9px 11px;
-      border-radius: 999px;
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(253, 230, 138, 0.32);
-      box-shadow: 0 12px 34px rgba(4, 6, 20, 0.55);
-      transform: translateY(130%);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-      max-width: calc(100vw - 180px);
-    }
-
-    .mini-player.is-visible {
-      transform: translateY(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .mini-play-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, #fbbf24, #a78bfa);
-      color: #0f1028;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 270px;
       flex-shrink: 0;
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.45);
-    }
-
-    .mini-info {
-      cursor: pointer;
-      min-width: 120px;
-      max-width: 210px;
-    }
-
-    .mini-label {
-      font-size: 9.5px;
-      color: var(--warm-gold-soft);
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-    }
-
-    .mini-title {
-      font-family: var(--font-serif);
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .mini-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 16px;
-    }
-
-    .mini-bars span {
-      width: 3px;
-      height: 4px;
-      border-radius: 3px;
-      background: linear-gradient(180deg, #fde68a, #a78bfa);
-    }
-
-    .mini-player.is-playing .mini-bars span {
-      animation: miniWave 0.9s ease-in-out infinite alternate;
-    }
-    .mini-player.is-playing .mini-bars span:nth-child(2) { animation-delay: 0.2s; }
-    .mini-player.is-playing .mini-bars span:nth-child(3) { animation-delay: 0.42s; }
-    .mini-player.is-playing .mini-bars span:nth-child(4) { animation-delay: 0.14s; }
-
-    @keyframes miniWave {
-      0% { height: 4px; }
-      100% { height: 16px; }
-    }
-
-    /* ======================================================
-       4. TRACK DETAIL MODAL (GLASSMORPHISM)
-    ====================================================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: rgba(7, 9, 24, 0.58);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.32s ease;
-    }
-
-    .modal-backdrop.is-open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .track-modal {
-      position: relative;
-      width: 100%;
-      max-width: 630px;
-      max-height: min(88vh, 750px);
-      display: flex;
-      flex-direction: column;
-      border-radius: 26px;
-      background: linear-gradient(155deg, rgba(22, 20, 56, 0.88) 0%, rgba(12, 14, 34, 0.92) 100%);
-      backdrop-filter: blur(26px);
-      -webkit-backdrop-filter: blur(26px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 28px 80px rgba(3, 5, 16, 0.75), 0 0 40px rgba(139, 92, 246, 0.22);
-      overflow: hidden;
-      transform: translateY(18px) scale(0.95);
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .modal-backdrop.is-open .track-modal {
-      transform: translateY(0) scale(1);
-    }
-
-    .modal-glow-bar {
-      height: 3px;
-      width: 100%;
-      background: linear-gradient(90deg, transparent, #a78bfa, #fde68a, #f1f5f9, transparent);
-    }
-
-    .modal-header {
-      padding: 22px 26px 14px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .modal-meta-row {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .track-index-pill {
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(253, 230, 138, 0.42);
-      color: var(--warm-gold-soft);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .track-house-pill {
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: rgba(167, 139, 250, 0.16);
-      border: 1px solid rgba(196, 181, 253, 0.32);
-      color: #e9d5ff;
-      font-size: 11px;
-    }
-
-    .track-duration-pill {
-      font-size: 12px;
-      color: rgba(226, 232, 240, 0.72);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .modal-title {
-      font-family: var(--font-serif);
-      font-size: clamp(23px, 3.8vw, 30px);
-      font-weight: 700;
-      line-height: 1.2;
-      color: #ffffff;
-    }
-
-    .modal-tags {
-      margin-top: 9px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
-    .tag-chip {
-      font-size: 11.5px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: rgba(226, 232, 240, 0.88);
-    }
-
-    .modal-close {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(255, 255, 255, 0.06);
-      color: #e2e8f0;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: all 0.2s ease;
-    }
-
-    .modal-close:hover {
-      background: rgba(255, 255, 255, 0.16);
-      transform: rotate(90deg);
-    }
-
-    .modal-body {
-      padding: 4px 26px 18px;
+      position: sticky;
+      top: 24px;
+      height: calc(100vh - 48px);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 18px;
+      box-shadow: var(--shadow);
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 15px;
     }
 
-    .story-box {
-      padding: 13px 17px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.045);
-      border-left: 3px solid var(--warm-gold);
-      font-size: 13.5px;
-      line-height: 1.65;
-      color: rgba(241, 245, 249, 0.88);
-      font-style: italic;
-    }
-
-    .section-label {
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.18em;
-      color: var(--warm-gold-soft);
-      margin-bottom: 7px;
-      font-weight: 600;
-    }
-
-    .lyrics-box {
-      padding: 15px 19px;
-      border-radius: 16px;
-      background: rgba(7, 9, 24, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      max-height: 205px;
-      overflow-y: auto;
-      font-size: 14px;
-      line-height: 1.85;
-      color: rgba(241, 245, 249, 0.9);
-      white-space: pre-line;
-      user-select: text;
-    }
-
-    .player-panel {
-      padding: 16px 26px 20px;
-      background: rgba(8, 9, 24, 0.58);
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .visualizer-wrap {
-      height: 40px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 4px;
-      margin-bottom: 12px;
-    }
-
-    .wave-bar {
-      flex: 1;
-      max-width: 7px;
-      height: 6px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #fef08a 0%, #c084fc 55%, #6366f1 100%);
-      opacity: 0.42;
-      transition: height 0.12s ease, opacity 0.2s ease;
-    }
-
-    .player-panel.is-playing .wave-bar {
-      opacity: 0.96;
-      box-shadow: 0 0 12px rgba(253, 230, 138, 0.6);
-    }
-
-    .progress-row {
+    .brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 13px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 2px dashed var(--border);
     }
 
-    .time-text {
-      font-size: 11.5px;
-      color: rgba(226, 232, 240, 0.72);
-      font-variant-numeric: tabular-nums;
-      min-width: 36px;
-    }
-
-    .time-text.right {
-      text-align: right;
-    }
-
-    .progress-track {
-      position: relative;
-      flex: 1;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.13);
-      cursor: pointer;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #a78bfa 0%, #fde68a 75%, #ffffff 100%);
-      box-shadow: 0 0 12px rgba(253, 230, 138, 0.75);
-      transition: width 0.15s linear;
-    }
-
-    .player-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-    }
-
-    .ctrl-btn {
-      width: 39px;
-      height: 39px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
-      color: #f1f5f9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .ctrl-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(253, 230, 138, 0.45);
-    }
-
-    .play-main-btn {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 45%, #a78bfa 100%);
-      color: #0e1026;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 0 24px rgba(251, 191, 36, 0.48);
-      transition: transform 0.2s ease;
-    }
-
-    .play-main-btn:hover {
-      transform: scale(1.08);
-    }
-
-    .audio-mode-note {
-      margin-top: 9px;
-      text-align: center;
-      font-size: 11px;
-      color: rgba(226, 232, 240, 0.5);
-    }
-
-    /* ======================================================
-       5. TRACKLIST DRAWER (COMPACT SIDEBAR)
-    ====================================================== */
-    .drawer-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 70;
-      background: rgba(7, 9, 22, 0.45);
-      backdrop-filter: blur(4px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
-
-    .drawer-overlay.is-open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .tracklist-drawer {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      bottom: 16px;
-      width: min(390px, calc(100vw - 32px));
-      z-index: 75;
-      border-radius: 22px;
-      background: linear-gradient(165deg, rgba(20, 19, 52, 0.9), rgba(11, 13, 32, 0.94));
-      backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: -16px 0 50px rgba(0, 0, 0, 0.55);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      transform: translateX(calc(100% + 24px));
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .tracklist-drawer.is-open {
-      transform: translateX(0);
-    }
-
-    .drawer-header {
-      padding: 18px 20px 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .drawer-title {
-      font-family: var(--font-serif);
-      font-size: 19px;
-      font-weight: 700;
-    }
-
-    .drawer-sub {
-      font-size: 11px;
-      color: rgba(226, 232, 240, 0.65);
-      margin-top: 2px;
-    }
-
-    .drawer-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px 12px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .track-row {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 10px 13px;
+    .brand-icon {
+      width: 44px;
+      height: 44px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      background: linear-gradient(135deg, var(--primary), var(--accent-sky));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(76, 175, 130, 0.3);
     }
 
-    .track-row:hover {
-      background: rgba(167, 139, 250, 0.14);
-      border-color: rgba(196, 181, 253, 0.28);
+    .brand-text h2 {
+      font-size: 1.15rem;
+      margin-bottom: 2px;
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-group {
+      margin-bottom: 16px;
+    }
+
+    .nav-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      padding: 0 12px 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      margin-bottom: 3px;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
       transform: translateX(3px);
     }
 
-    .track-row.is-playing {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(251, 191, 36, 0.16));
-      border-color: rgba(253, 230, 138, 0.45);
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
     }
 
-    .row-num {
-      font-family: var(--font-serif);
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--warm-gold-soft);
-      width: 22px;
-      flex-shrink: 0;
-    }
-
-    .row-info {
+    /* Main Content */
+    .main {
       flex: 1;
       min-width: 0;
     }
 
-    .row-title {
-      font-size: 13px;
-      font-weight: 500;
-      color: #ffffff;
-      white-space: nowrap;
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #4CAF82 0%, #58B4E3 60%, #F4B942 125%);
+      border-radius: 26px;
+      padding: 40px 42px;
+      color: #fff;
+      position: relative;
       overflow: hidden;
-      text-overflow: ellipsis;
+      margin-bottom: 28px;
+      box-shadow: 0 12px 32px rgba(76, 175, 130, 0.22);
     }
 
-    .row-meta {
-      font-size: 10.5px;
-      color: rgba(226, 232, 240, 0.6);
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      bottom: -50px;
+      width: 240px;
+      height: 240px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 50%;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      color: #fff;
+      font-size: 2.35rem;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      max-width: 780px;
+      opacity: 0.96;
+      margin-bottom: 22px;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-pill {
+      background: rgba(255, 255, 255, 0.92);
+      color: #24292E;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Section Cards */
+    .section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 34px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--bg-soft);
+    }
+
+    .section-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .icon-green { background: var(--primary-light); color: var(--primary-dark); }
+    .icon-peach { background: var(--accent-peach-light); color: #D95B38; }
+    .icon-sky { background: var(--accent-sky-light); color: #267DA9; }
+    .icon-sun { background: var(--accent-sun-light); color: #B87B0E; }
+    .icon-lavender { background: var(--accent-lavender-light); color: #6746B5; }
+
+    .section-header h2 {
+      font-size: 1.55rem;
+    }
+
+    .section-header p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
       margin-top: 2px;
     }
 
-    .row-dur {
-      font-size: 11px;
-      color: rgba(226, 232, 240, 0.68);
-      font-variant-numeric: tabular-nums;
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
     }
 
-    #bg-file-input {
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .subcard {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .subcard:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    .subcard h3 {
+      font-size: 1.08rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subcard p, .subcard li {
+      font-size: 0.92rem;
+      color: #444B52;
+    }
+
+    ul.clean-list {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 6px;
+    }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-p0 { background: #FFE2DC; color: #C0392B; }
+    .badge-p1 { background: #FEF2D6; color: #B9770E; }
+    .badge-p2 { background: #E3F4EC; color: #1E8449; }
+    .badge-info { background: var(--accent-sky-light); color: #216E96; }
+
+    /* Camera Interactive Switcher */
+    .cam-switcher {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cam-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .cam-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .cam-panel {
       display: none;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
     }
 
-    @media (max-width: 900px) {
-      .album-header {
-        top: 14px;
-        left: 14px;
-        padding: 9px 14px;
+    .cam-panel.active {
+      display: block;
+    }
+
+    /* Core Loop Visual Diagram */
+    .loop-container {
+      background: linear-gradient(180deg, #FBF8F1 0%, #F4EFE3 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    .loop-steps {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .loop-node {
+      flex: 1;
+      min-width: 165px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      border: 2px solid transparent;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      position: relative;
+      text-align: center;
+    }
+
+    .loop-node.n1 { border-color: #4CAF82; }
+    .loop-node.n2 { border-color: #F4B942; }
+    .loop-node.n3 { border-color: #58B4E3; }
+    .loop-node.n4 { border-color: #FF8E6E; }
+    .loop-node.n5 { border-color: #9B7EDE; }
+
+    .loop-step-num {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      line-height: 28px;
+      border-radius: 50%;
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .n1 .loop-step-num { background: #4CAF82; }
+    .n2 .loop-step-num { background: #F4B942; }
+    .n3 .loop-step-num { background: #58B4E3; }
+    .n4 .loop-step-num { background: #FF8E6E; }
+    .n5 .loop-step-num { background: #9B7EDE; }
+
+    .loop-node h4 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+    }
+
+    .loop-node p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Stat Cards */
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .stat-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-bar-bg {
+      height: 10px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    thead {
+      background: var(--bg-soft);
+    }
+
+    th {
+      text-align: left;
+      padding: 13px 16px;
+      font-weight: 800;
+      color: #24292E;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid #F0EAE0;
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #FCF9F2;
+    }
+
+    /* Callout Box */
+    .callout {
+      background: var(--primary-light);
+      border-left: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 18px;
+      font-size: 0.92rem;
+    }
+
+    .callout.warn {
+      background: var(--accent-sun-light);
+      border-left-color: var(--accent-sun);
+    }
+
+    /* Timeline / Roadmap */
+    .timeline {
+      position: relative;
+      padding-left: 28px;
+      margin-top: 18px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 22px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -25px;
+      top: 22px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .timeline-duration {
+      background: var(--accent-sky-light);
+      color: #216E96;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    /* Interactive Stat Simulator */
+    .sim-box {
+      background: var(--bg-soft);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .sim-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sim-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .sim-log {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: var(--primary-dark);
+      font-weight: 700;
+      min-height: 22px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .layout {
+        flex-direction: column;
       }
-      .album-title {
-        font-size: 23px;
+      .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
       }
-      .control-dock {
-        top: 14px;
-        right: 14px;
-        gap: 6px;
+      .grid-3, .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
       }
-      .glass-btn {
-        padding: 8px 11px;
-        font-size: 11.5px;
+    }
+
+    @media (max-width: 680px) {
+      .layout { padding: 14px; }
+      .hero { padding: 26px 22px; }
+      .hero h1 { font-size: 1.75rem; }
+      .section { padding: 22px 18px; }
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
       }
-      .btn-label-hide-sm {
-        display: none;
-      }
-      .scroll-cue {
-        font-size: 12px;
-        padding: 9px 16px;
-      }
-      .building-unit {
-        width: calc(var(--b-width, 140px) * 0.78);
-      }
+    }
+
+    @media print {
+      .sidebar, .sim-box { display: none; }
+      .layout { display: block; padding: 0; }
+      .section { break-inside: avoid; box-shadow: none; }
     }
   </style>
 </head>
 <body>
-  <!-- ======================================================
-       TOP-RIGHT COMPACT UTILITY DOCK
-  ====================================================== -->
-  <nav class="control-dock ui-layer" aria-label="Tiện ích nhanh">
-    <button class="glass-btn" id="btn-slowmo" type="button" title="Làm chậm sao băng & hoa bồ công anh">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"></circle>
-        <polyline points="12 6 12 12 16 14"></polyline>
-      </svg>
-      <span class="btn-label-hide-sm">Slow-Mo</span>
-    </button>
 
-    <button class="glass-btn" id="btn-bg-upload" type="button" title="Chọn bức ảnh nền sân thượng từ máy tính">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-        <polyline points="21 15 16 10 5 21"></polyline>
-      </svg>
-      <span class="btn-label-hide-sm">Ảnh nền</span>
-    </button>
-    <input type="file" id="bg-file-input" accept="image/*" />
-
-    <button class="glass-btn" id="btn-toggle-ui" type="button" title="Ẩn giao diện để ngắm trọn bức ảnh nền">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-        <circle cx="12" cy="12" r="3"></circle>
-      </svg>
-      <span class="btn-label-hide-sm">Ẩn UI</span>
-    </button>
-
-    <button class="glass-btn" id="btn-tracklist" type="button" title="Mở danh sách 17 bài hát">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="8" y1="6" x2="21" y2="6"></line>
-        <line x1="8" y1="12" x2="21" y2="12"></line>
-        <line x1="8" y1="18" x2="21" y2="18"></line>
-        <line x1="3" y1="6" x2="3.01" y2="6"></line>
-        <line x1="3" y1="12" x2="3.01" y2="12"></line>
-        <line x1="3" y1="18" x2="3.01" y2="18"></line>
-      </svg>
-      <span>17 Bài</span>
-    </button>
-  </nav>
-
-  <button class="glass-btn restore-ui-btn" id="btn-restore-ui" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-      <circle cx="12" cy="12" r="3"></circle>
-    </svg>
-    <span>Hiện lại UI</span>
-  </button>
-
-  <!-- ======================================================
-       SECTION 1: HERO — SÂN THƯỢNG CỔ TÍCH (100VH)
-  ====================================================== -->
-  <section class="hero-section" id="hero-rooftop" aria-label="Sân thượng cổ tích">
-    <div class="fallback-moon" aria-hidden="true"></div>
-    <!--
-      Đặt file ảnh nền cùng thư mục với file HTML này và đặt tên là "image_98bb92.jpg",
-      hoặc bấm nút "Ảnh nền" ở góc trên phải để chọn trực tiếp bức ảnh từ máy tính của bạn.
-    -->
-    <img id="bg-image" src="image_98bb92.jpg" alt="Chàng trai thổi sáo trúc trên sân thượng dưới ánh trăng tròn" />
-    <div class="hero-vignette"></div>
-    <canvas id="ambient-canvas"></canvas>
-
-    <!-- 17 Sao băng & Hoa bồ công anh bay trên bầu trời -->
-    <div id="sky-stage" aria-label="Bầu trời sao băng và hoa bồ công anh tương tác"></div>
-
-    <!-- Tiêu đề gọn gàng ở góc trên trái để không che nhân vật -->
-    <header class="album-header ui-layer">
-      <div class="album-eyebrow">
-        <span>✦</span>
-        <span>Album Sáng Tác • 17 Ca Khúc</span>
-      </div>
-      <h1 class="album-title">Dạ Khúc Trên Mái Cổ</h1>
-    </header>
-
-    <!-- Chỉ dẫn cuộn xuống Thành phố Âm nhạc -->
-    <a class="scroll-cue ui-layer" href="#music-city">
-      <span>Cuộn xuống để bước vào Thành phố Âm nhạc</span>
-      <span class="scroll-arrow">↓</span>
-    </a>
-  </section>
-
-  <!-- ======================================================
-       SECTION 2: THÀNH PHỐ 17 TÒA NHÀ (MUSIC CITY)
-  ====================================================== -->
-  <section class="city-section" id="music-city" aria-label="Thành phố 17 Tòa nhà Âm nhạc">
-    <div class="city-stars" aria-hidden="true"></div>
-
-    <div class="city-container">
-      <div class="city-header">
-        <div class="city-eyebrow">✦ Thành Phố Đêm Mộng Mơ • 17 Tòa Nhà ✦</div>
-        <h2 class="city-title">Mười Bảy Ô Cửa Sáng Đèn</h2>
-        <p class="city-desc">
-          Bên dưới sân thượng là thành phố của 17 ca khúc. Rê chuột qua từng mái nhà cổ tích để thắp sáng ô cửa sổ,
-          và nhấn vào bất kỳ tòa nhà nào để lắng nghe giai điệu bên trong.
-        </p>
-      </div>
-
-      <!-- Khu phố 1: 8 Tòa nhà Đồi Trăng (Track 01 - 08) -->
-      <div class="city-district">
-        <div class="district-label">
-          <span>✦ Phố Đồi Trăng • Track 01 – 08</span>
-          <span class="line"></span>
-          <span>Mái cổ &amp; Tháp chuông</span>
-        </div>
-        <div class="skyline-row" id="city-row-1"></div>
-      </div>
-
-      <!-- Khu phố 2: 9 Tòa nhà Đại Lộ Đèn Vàng (Track 09 - 17) -->
-      <div class="city-district">
-        <div class="district-label">
-          <span>❀ Đại Lộ Đèn Vàng • Track 09 – 17</span>
-          <span class="line"></span>
-          <span>Ban công hoa &amp; Ánh đèn đêm</span>
-        </div>
-        <div class="skyline-row" id="city-row-2"></div>
-      </div>
-
-      <div class="city-footer">
-        <a class="city-footer-btn" href="#hero-rooftop">
-          <span>Quay lại Sân thượng ↑</span>
-        </a>
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🏡</div>
+      <div class="brand-text">
+        <h2>Sunnyvale Life</h2>
+        <span>GDD &amp; Prototype v1.0</span>
       </div>
     </div>
-  </section>
 
-  <!-- Nút nổi "Quay lại Sân thượng ↑" khi cuộn xuống thành phố -->
-  <a class="back-to-rooftop ui-layer" id="btn-back-rooftop" href="#hero-rooftop">
-    <span>Quay lại Sân thượng ↑</span>
-  </a>
-
-  <!-- ======================================================
-       MINI PLAYER (BOTTOM-LEFT)
-  ====================================================== -->
-  <div class="mini-player ui-layer" id="mini-player">
-    <button class="mini-play-btn" id="mini-play-btn" type="button" aria-label="Phát hoặc tạm dừng">
-      <svg id="mini-play-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-        <polygon points="6 4 20 12 6 20 6 4"></polygon>
-      </svg>
-    </button>
-    <div class="mini-info" id="mini-info" title="Mở cửa sổ chi tiết bài hát">
-      <div class="mini-label" id="mini-track-num">Track 01 / 17</div>
-      <div class="mini-title" id="mini-track-title">Đêm Trăng Trên Mái Cổ</div>
+    <div class="nav-group">
+      <div class="nav-label">Thiết kế Tổng thể</div>
+      <a class="nav-link active" href="#vision">🎨 Đồ họa &amp; Góc nhìn</a>
+      <a class="nav-link" href="#world">🗺️ Thế giới &amp; Bản đồ</a>
+      <a class="nav-link" href="#mechanics">⚙️ Cơ chế Gameplay</a>
     </div>
-    <div class="mini-bars" aria-hidden="true">
-      <span></span><span></span><span></span><span></span>
+
+    <div class="nav-group">
+      <div class="nav-label">Cấu trúc Cốt lõi</div>
+      <a class="nav-link" href="#core-loop">🔄 1. Vòng lặp Chính</a>
+      <a class="nav-link" href="#stats">📊 2. Hệ thống Chỉ số</a>
+      <a class="nav-link" href="#mvp">🚀 3. Danh sách MVP</a>
+      <a class="nav-link" href="#engine">🛠️ 4. Engine &amp; Lộ trình</a>
     </div>
-  </div>
 
-  <!-- ======================================================
-       TRACK DETAIL MODAL (GLASSMORPHISM)
-  ====================================================== -->
-  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="track-modal">
-      <div class="modal-glow-bar"></div>
-      <div class="modal-header">
-        <div>
-          <div class="modal-meta-row">
-            <span class="track-index-pill" id="modal-track-num">Track 01 / 17</span>
-            <span class="track-house-pill" id="modal-house-name">Tòa Tháp Trăng Tròn</span>
-            <span class="track-duration-pill" id="modal-duration">04:18</span>
-          </div>
-          <h2 class="modal-title" id="modal-title">Đêm Trăng Trên Mái Cổ</h2>
-          <div class="modal-tags" id="modal-tags"></div>
-        </div>
-        <button class="modal-close" id="modal-close" type="button" aria-label="Đóng cửa sổ">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <div>
-          <div class="section-label">Câu chuyện phía sau ca khúc</div>
-          <div class="story-box" id="modal-story"></div>
-        </div>
-
-        <div>
-          <div class="section-label">Lời bài hát (Lyrics)</div>
-          <div class="lyrics-box" id="modal-lyrics"></div>
-        </div>
-      </div>
-
-      <div class="player-panel" id="player-panel">
-        <div class="visualizer-wrap" id="visualizer-wrap" aria-hidden="true"></div>
-
-        <div class="progress-row">
-          <span class="time-text" id="current-time">00:00</span>
-          <div class="progress-track" id="progress-track" title="Nhấn để tua bài hát">
-            <div class="progress-fill" id="progress-fill"></div>
-          </div>
-          <span class="time-text right" id="total-time">04:18</span>
-        </div>
-
-        <div class="player-controls">
-          <button class="ctrl-btn" id="btn-prev" type="button" title="Bài trước">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="19 20 9 12 19 4 19 20"></polygon>
-              <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.2"></line>
-            </svg>
-          </button>
-
-          <button class="play-main-btn" id="btn-play-main" type="button" title="Phát / Tạm dừng">
-            <svg id="main-play-icon" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="6 4 20 12 6 20 6 4"></polygon>
-            </svg>
-          </button>
-
-          <button class="ctrl-btn" id="btn-next" type="button" title="Bài tiếp theo">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="5 4 15 12 5 20 5 4"></polygon>
-              <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.2"></line>
-            </svg>
-          </button>
-        </div>
-
-        <div class="audio-mode-note" id="audio-mode-note">
-          Đang phát giai điệu demo tương tác (Sáo Trúc &amp; Acoustic) — bạn có thể gắn link .mp3 thật trong ALBUM_TRACKS.
-        </div>
-      </div>
+    <div class="sidebar-footer">
+      Tài liệu Thiết kế Game<br/>
+      <strong>Open-World 3D Cute Life Sim</strong>
     </div>
-  </div>
-
-  <!-- ======================================================
-       TRACKLIST DRAWER
-  ====================================================== -->
-  <div class="drawer-overlay" id="drawer-overlay"></div>
-  <aside class="tracklist-drawer" id="tracklist-drawer" aria-label="Danh sách 17 bài hát">
-    <div class="drawer-header">
-      <div>
-        <div class="drawer-title">Danh sách 17 Ca Khúc</div>
-        <div class="drawer-sub">Nhấn vào bất kỳ bài hát nào để nghe thử</div>
-      </div>
-      <button class="modal-close" id="drawer-close" type="button" aria-label="Đóng danh sách">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
-    <div class="drawer-list" id="drawer-list"></div>
   </aside>
 
-  <script>
-    /* ==========================================================
-       DỮ LIỆU MẪU ĐỦ 17 BÀI HÁT + KIẾN TRÚC 17 TÒA NHÀ RIÊNG BIỆT
-    ========================================================== */
-    const ALBUM_TRACKS = [
-      {
-        id: 1, number: "01", title: "Đêm Trăng Trên Mái Cổ", type: "star",
-        houseName: "Tháp Mái Cổ Ánh Trăng", duration: "04:18", durationSec: 258,
-        tags: ["#sáo_trúc", "#mở_màn", "#trăng_tròn"],
-        story: "Khúc dạo đầu được viết vào một đêm rằm tháng Tám, khi ánh trăng tròn lớn đến mức dường như có thể chạm tay tới từ lan can sân thượng cũ.",
-        lyrics: `Ngồi trên mái ngói rêu phong nghe gió về ngang vai
-Một vầng trăng bạc nghiêng nghiêng soi xuống phố dài
-Đưa ống sáo trúc lên môi, thổi tan màn sương khói
-Gửi lời chào đến những vì sao chưa kịp gọi tên ai.
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <!-- HERO -->
+    <header class="hero">
+      <span class="hero-badge">Game Design Document • Prototype Blueprint</span>
+      <h1>Sunnyvale Life — Mô Phỏng Đời Sống Thế Giới Mở 3D Cute</h1>
+      <p>
+        Tựa game mô phỏng đời sống thế giới mở kết hợp sự ấm áp, chữa lành của <em>Animal Crossing</em>, chiều sâu nông trại của <em>Stardew Valley</em> và nhịp sống đô thị hiện đại — nơi người chơi tự do xây dựng tổ ấm, làm nông, khởi nghiệp và gắn kết cộng đồng trong thế giới 3D bo tròn tươi sáng.
+      </p>
+      <div class="meta-pills">
+        <span class="meta-pill">🎮 Thể loại: Open-World Life Sim / Cozy Sandbox</span>
+        <span class="meta-pill">👁️ Góc nhìn: TPS &amp; FPS linh hoạt</span>
+        <span class="meta-pill">🎨 Phong cách: 3D Stylized / Chibi Cute</span>
+        <span class="meta-pill">💻 Nền tảng mục tiêu: PC (Steam) → Switch / Console</span>
+      </div>
+    </header>
 
-Đèn dây vàng ấm rung rinh bên khung cửa nhỏ
-Thành phố dưới kia vẫn sáng những giấc mơ chưa ngủ
-Chỉ có tiếng sáo bay lên, chạm vào dải ngân hà
-Mở ra một đêm cổ tích của riêng đôi ta.`,
-        audioUrl: "",
-        synth: { root: 293.66, scale: [0, 2, 5, 7, 9, 12, 14], tempo: 660, timbre: "flute" },
-        building: { width: 138, height: 228, roof: "spire", facade: "#252052", roofColor: "#3b276e", accent: "#fde68a", winStyle: "arch", cols: 2, rows: 4, balcony: true, vine: true, neon: "" }
-      },
-      {
-        id: 2, number: "02", title: "Chiếc Hoodie Tím Và Gió Đông", type: "dandelion",
-        houseName: "Nhà Gác Mái Tím", duration: "03:52", durationSec: 232,
-        tags: ["#lo_fi", "#hoài_niệm", "#sân_thượng"],
-        story: "Có những đêm gió lạnh ùa qua mái nhà, kéo mũ hoodie tím che nửa gương mặt, lắng nghe thành phố thở khẽ dưới những ánh đèn neon xa xăm.",
-        lyrics: `Kéo chiếc mũ tím che đi chút gió mùa vừa ghé
-Bàn tay ấm khẽ nâng niu giai điệu còn dang dở
-Thành phố ngoài kia ồn ào như cuốn phim quay chậm
-Còn nơi đây chỉ có nhịp tim hòa cùng tiếng gió đêm.
-
-Một cánh bồ công anh vừa rời khỏi chậu hoa nhỏ
-Bay lên mang theo điều ước chẳng dám nói thành lời
-Nếu gió có thổi qua ô cửa sổ nhà em tối nay
-Xin gửi lại chút bình yên từ mái nhà tầng mây.`,
-        audioUrl: "",
-        synth: { root: 261.63, scale: [0, 3, 5, 7, 10, 12, 15], tempo: 720, timbre: "guitar" },
-        building: { width: 130, height: 186, roof: "gable", facade: "#2c225a", roofColor: "#4b2c7c", accent: "#c4b5fd", winStyle: "rect", cols: 3, rows: 3, balcony: false, vine: true, neon: "#c084fc" }
-      },
-      {
-        id: 3, number: "03", title: "Băng Cassette Năm Mười Bảy", type: "dandelion",
-        houseName: "Tiệm Băng Đêm Retro", duration: "04:05", durationSec: 245,
-        tags: ["#cassette", "#retro", "#tuổi_trẻ"],
-        story: "Chiếc đài cassette cũ nằm bên cạnh cây đàn guitar vẫn giữ nguyên tiếng rè ấm áp của những bản thu âm tuổi mười bảy đầy mộng mơ.",
-        lyrics: `Ấn nút Play cho cuộn băng quay ngược về mùa hạ cũ
-Tiếng rè khe khẽ như mưa rơi trên mái tôn trưa
-Có tiếng cười giòn tan, có tiếng đàn chưa tròn nhịp
-Và lời hẹn ước viết vội sau trang vở học trò.
-
-Dẫu thời gian có làm phai màu sơn chiếc đài nhỏ
-Giai điệu năm ấy vẫn sáng như ánh đèn vàng đầu ngõ
-Tua lại một lần nữa để thấy mình vẫn còn trẻ dại
-Vẫn tin vào những vì sao băng rơi giữa trời khuya.`,
-        audioUrl: "",
-        synth: { root: 220.0, scale: [0, 2, 3, 7, 9, 12, 14], tempo: 680, timbre: "guitar" },
-        building: { width: 146, height: 174, roof: "mansard", facade: "#222452", roofColor: "#312d68", accent: "#fbbf24", winStyle: "rect", cols: 3, rows: 3, balcony: true, vine: false, neon: "#67e8f9" }
-      },
-      {
-        id: 4, number: "04", title: "Vệt Sao Băng Ngang Trăng Rằm", type: "star",
-        houseName: "Đài Thiên Văn Nhỏ", duration: "03:46", durationSec: 226,
-        tags: ["#ballad", "#sao_băng", "#ước_nguyện"],
-        story: "Khoảnh khắc một ngôi sao băng xẹt ngang vầng trăng khổng lồ — quá nhanh để kịp nhắm mắt, nhưng đủ lâu để biến thành một câu hát.",
-        lyrics: `Một vệt sáng bạc vẽ ngang nền trời tím thẫm
-Em đã kịp ước điều gì trước khi sao vụt tắt?
-Anh chỉ ước tiếng sáo này bay cao hơn mây trắng
-Chở theo nỗi nhớ băng qua trăm mái nhà lấp lánh.
-
-Đừng vội tan biến nhé, ngôi sao nhỏ của đêm nay
-Hãy ở lại thêm một nhịp cho câu hát được tròn đầy
-Vì dưới ánh trăng tròn, mọi vết xước đều hóa dịu êm
-Và những kẻ mộng mơ chẳng còn thấy mình lẻ loi.`,
-        audioUrl: "",
-        synth: { root: 329.63, scale: [0, 2, 4, 7, 9, 12, 14], tempo: 610, timbre: "flute" },
-        building: { width: 136, height: 242, roof: "dome", facade: "#1e204b", roofColor: "#463585", accent: "#f1f5f9", winStyle: "arch", cols: 2, rows: 4, balcony: true, vine: false, neon: "" }
-      },
-      {
-        id: 5, number: "05", title: "Cây Guitar Tựa Lan Can Sắt", type: "dandelion",
-        houseName: "Gác Xép Acoustic", duration: "04:24", durationSec: 264,
-        tags: ["#acoustic", "#guitar", "#tâm_sự"],
-        story: "Bài hát dành cho người bạn đồng hành lặng lẽ: cây đàn guitar gỗ sờn màu tựa vào hàng rào sắt uốn hoa văn trên sân thượng.",
-        lyrics: `Sáu dây đàn ngân lên giữa màn đêm tĩnh mịch
-Hợp âm thứ buồn như giọt sương đọng trên lá non
-Tựa vào lan can sắt nghe thành phố lên đèn
-Mỗi ô cửa sáng là một câu chuyện chưa ai kể.
-
-Rải nhẹ ngón tay qua những tháng năm đã cũ
-Cảm ơn người bạn gỗ vẫn ở đây mỗi khi lòng chông chênh
-Không cần sân khấu lớn, chỉ cần vầng trăng làm khán giả
-Ta hát cho gió nghe, cho đêm bớt phần dài.`,
-        audioUrl: "",
-        synth: { root: 246.94, scale: [0, 2, 3, 5, 7, 10, 12], tempo: 700, timbre: "guitar" },
-        building: { width: 142, height: 196, roof: "witch", facade: "#2e2458", roofColor: "#51307c", accent: "#fde68a", winStyle: "arch", cols: 3, rows: 3, balcony: true, vine: true, neon: "" }
-      },
-      {
-        id: 6, number: "06", title: "Thành Phố Không Ngủ Dưới Chân Mây", type: "star",
-        houseName: "Cao Ốc Đèn Neon", duration: "03:58", durationSec: 238,
-        tags: ["#city_pop_nhẹ", "#đêm_thành_phố", "#mộng_mơ"],
-        story: "Nhìn từ trên cao, hàng trăm khung cửa sổ vàng ấm và những bảng hiệu neon tím hồng trông giống như một khu rừng cổ tích đang phát sáng.",
-        lyrics: `Dưới kia là trăm ngàn ô cửa nhỏ còn thức
-Màu vàng mật ong hòa cùng ánh tím dịu dàng
-Những con phố ngủ quên trong làn sương mỏng
-Chỉ còn vài chuyến xe khuya lặng lẽ đi qua.
-
-Từ sân thượng này, thế giới bỗng nhỏ bé lạ kỳ
-Mọi lo toan ban ngày đều hóa thành hạt bụi sáng
-Thả trôi theo giai điệu lững lờ qua tháp chuông cổ
-Để lòng mình nhẹ bẫng như một đám mây đêm.`,
-        audioUrl: "",
-        synth: { root: 277.18, scale: [0, 2, 4, 7, 9, 11, 14], tempo: 640, timbre: "flute" },
-        building: { width: 132, height: 234, roof: "flat", facade: "#1b234e", roofColor: "#2d356b", accent: "#a5f3fc", winStyle: "rect", cols: 3, rows: 5, balcony: false, vine: false, neon: "#f472b6" }
-      },
-      {
-        id: 7, number: "07", title: "Hạt Bồ Công Anh Bay Về Phía Trăng", type: "dandelion",
-        houseName: "Nhà Kính Bồ Công Anh", duration: "04:12", durationSec: 252,
-        tags: ["#bồ_công_anh", "#sáo_trúc", "#hy_vọng"],
-        story: "Một cánh hoa bồ công anh tách khỏi cành, lơ lửng bay ngược lên cao như thể đang tìm đường chạm tới vầng trăng bạc.",
-        lyrics: `Nhẹ như hơi thở, trắng như tơ trời
-Cánh bồ công anh rời sân thượng bay vào đêm sâu
-Gió nâng em lên qua từng tầng mái cổ
-Mang theo ánh vàng từ dây đèn treo hiên nhà.
-
-Đi đi nhé, đừng sợ bầu trời rộng lớn
-Ở nơi cao kia có dải ngân hà đang đón chờ
-Mỗi hạt hoa gieo xuống một miền ký ức mới
-Nở thành bài ca dịu dàng giữa lòng người nghe.`,
-        audioUrl: "",
-        synth: { root: 311.13, scale: [0, 2, 5, 7, 9, 12, 14], tempo: 740, timbre: "flute" },
-        building: { width: 140, height: 182, roof: "dome", facade: "#292356", roofColor: "#3e377d", accent: "#fef08a", winStyle: "round", cols: 3, rows: 3, balcony: true, vine: true, neon: "" }
-      },
-      {
-        id: 8, number: "08", title: "Dây Đèn Vàng Trước Cửa Mái Vòm", type: "dandelion",
-        houseName: "Quán Trà Mái Vòm", duration: "03:39", durationSec: 219,
-        tags: ["#ấm_áp", "#folk", "#bình_yên"],
-        story: "Ánh sáng nhỏ bé từ những bóng đèn dây dọc mái tường đá khiến cả góc sân thượng trở thành một chốn trú ẩn bình yên khỏi thế giới vội vã.",
-        lyrics: `Từng bóng đèn nhỏ thắp lên như đom đóm mùa thu
-Đung đưa khe khẽ mỗi khi làn gió ghé thăm
-Cánh cửa vòm xanh khép hờ sau lưng những chậu hoa
-Giữ lại hơi ấm cho trái tim đã mỏi mệt cả ngày dài.
-
-Chẳng cần điều gì lớn lao để thấy lòng hạnh phúc
-Chỉ một tách trà nóng, một bản nhạc chưa đặt tên
-Và ánh đèn vàng soi rõ từng nốt nhạc bay lên
-Là đủ để đêm nay trở thành kỷ niệm khó quên.`,
-        audioUrl: "",
-        synth: { root: 261.63, scale: [0, 2, 4, 7, 9, 12, 16], tempo: 690, timbre: "guitar" },
-        building: { width: 144, height: 192, roof: "gable", facade: "#312457", roofColor: "#573270", accent: "#fbbf24", winStyle: "arch", cols: 3, rows: 3, balcony: true, vine: true, neon: "" }
-      },
-      {
-        id: 9, number: "09", title: "Khúc Sáo Gọi Mưa Đêm", type: "star",
-        houseName: "Lầu Sáo Trúc Mưa Đêm", duration: "04:33", durationSec: 273,
-        tags: ["#sáo_trúc", "#đêm_mưa", "#sâu_lắng"],
-        story: "Một bản hòa tấu sáo trúc pha chút da diết, gợi nhớ những cơn mưa đêm bất chợt làm mờ kính cửa sổ và gột rửa mọi nỗi buồn cũ.",
-        lyrics: `Mây tím kéo ngang che nửa vầng trăng sáng
-Tiếng sáo trầm xuống như gọi hạt mưa đầu mùa
-Lộp độp rơi trên tán lá, rơi trên mái ngói thẫm
-Rửa trôi những câu chữ chưa bao giờ kịp gửi đi.
-
-Nếu em có nghe thấy tiếng sáo vọng trong mưa
-Đó là anh đang nhắc lại một mùa thu rất cũ
-Nơi ta từng đứng dưới mái hiên chờ trời tạnh
-Nghe thời gian trôi chậm qua từng giọt nước long lanh.`,
-        audioUrl: "",
-        synth: { root: 220.0, scale: [0, 2, 3, 5, 7, 8, 12], tempo: 780, timbre: "flute" },
-        building: { width: 128, height: 204, roof: "pagoda", facade: "#1e2250", roofColor: "#373073", accent: "#93c5fd", winStyle: "arch", cols: 2, rows: 4, balcony: true, vine: true, neon: "" }
-      },
-      {
-        id: 10, number: "10", title: "Ngân Hà Tràn Qua Khóe Mắt", type: "star",
-        houseName: "Tháp Ngân Hà Tím", duration: "04:01", durationSec: 241,
-        tags: ["#ambient", "#ngân_hà", "#cổ_tích"],
-        story: "Dải ngân hà màu tím biếc uốn lượn quanh mặt trăng như một dòng sông ánh sáng chảy ra từ chính những nốt nhạc sáo trúc.",
-        lyrics: `Mỗi nốt nhạc bay ra hóa thành một vì tinh tú
-Kết thành dòng sông tím vắt ngang bầu trời đêm
-Ánh sáng bạc phủ lên từng mái nhà nhọn cổ kính
-Biến thành phố quen thuộc thành vương quốc trong mơ.
-
-Ngước nhìn lên cao để thấy lòng mình rộng mở
-Những vết thương cũ cũng lấp lánh như bụi sao
-Ta đi qua bóng tối không phải để lạc lối
-Mà để nhận ra ánh sáng vẫn luôn ở ngay đây.`,
-        audioUrl: "",
-        synth: { root: 293.66, scale: [0, 2, 4, 7, 9, 12, 16], tempo: 650, timbre: "flute" },
-        building: { width: 134, height: 236, roof: "spire", facade: "#241d54", roofColor: "#522f8a", accent: "#e9d5ff", winStyle: "round", cols: 2, rows: 4, balcony: false, vine: false, neon: "#a78bfa" }
-      },
-      {
-        id: 11, number: "11", title: "Thư Chưa Gửi Từ Tầng Mây", type: "dandelion",
-        houseName: "Bưu Điện Tầng Mây", duration: "03:49", durationSec: 229,
-        tags: ["#ballad", "#nhớ_nhung", "#nhẹ_nhàng"],
-        story: "Viết về những dòng tin nhắn đã soạn rất dài vào lúc hai giờ sáng, rồi lại lặng lẽ xóa đi và gửi vào tiếng gió đêm.",
-        lyrics: `Hai giờ sáng, màn hình vẫn sáng những dòng chữ ngập ngừng
-Muốn hỏi thăm em dạo này ngủ có ngon giấc không
-Nhưng rồi lại cất đi, sợ làm phiền giấc mơ yên ả
-Đành viết thành bài hát gửi theo cánh hoa bay xa.
-
-Gió ơi, mang giùm lá thư không dán tem này
-Đặt nhẹ bên khung cửa nơi ánh đèn đã tắt
-Chỉ cần em biết rằng ở một góc trời rất gần
-Vẫn có người thổi khúc nhạc chúc em bình an.`,
-        audioUrl: "",
-        synth: { root: 246.94, scale: [0, 3, 5, 7, 10, 12, 14], tempo: 750, timbre: "guitar" },
-        building: { width: 138, height: 178, roof: "mansard", facade: "#2c2459", roofColor: "#463178", accent: "#fde68a", winStyle: "rect", cols: 3, rows: 3, balcony: true, vine: false, neon: "" }
-      },
-      {
-        id: 12, number: "12", title: "Nốt Nhạc Lạc Giữa Tháp Chuông", type: "star",
-        houseName: "Tháp Chuông Cổ Kính", duration: "04:15", durationSec: 255,
-        tags: ["#sáo_trúc", "#cổ_điển", "#huyền_ảo"],
-        story: "Cảm hứng từ hình ảnh ngọn tháp chuông cổ vươn cao giữa lòng thành phố về đêm, nơi tiếng sáo và tiếng chuông giao thoa đầy ma mị.",
-        lyrics: `Giữa những tòa nhà hiện đại vẫn đứng đó tháp chuông xưa
-Giữ nhịp thời gian bằng thanh âm trầm mặc
-Một nốt sáo bay lạc vương trên đỉnh mái nhọn
-Hòa cùng tiếng chuông đêm vang vọng khắp không gian.
-
-Quá khứ và hiện tại chạm nhau trong khoảnh khắc
-Như ánh trăng ngàn năm soi xuống phố thị hôm nay
-Ta ngồi nghe lịch sử thì thầm qua làn gió mát
-Thấy tâm hồn mình an yên giữa dòng chảy không ngừng.`,
-        audioUrl: "",
-        synth: { root: 196.0, scale: [0, 2, 5, 7, 9, 12, 14], tempo: 670, timbre: "flute" },
-        building: { width: 132, height: 252, roof: "clocktower", facade: "#231f4e", roofColor: "#402a74", accent: "#fbbf24", winStyle: "arch", cols: 2, rows: 4, balcony: false, vine: true, neon: "" }
-      },
-      {
-        id: 13, number: "13", title: "Chậu Hoa Nhỏ Bên Tường Rêu", type: "dandelion",
-        houseName: "Tiệm Hoa Tường Rêu", duration: "03:28", durationSec: 208,
-        tags: ["#acoustic", "#chữa_lành", "#dịu_dàng"],
-        story: "Một khúc nhạc nhỏ xinh dành cho những chậu hoa tím và vàng nở lặng lẽ trên gờ tường đá — biểu tượng của niềm vui giản dị.",
-        lyrics: `Không cần khu vườn rộng, chẳng cần nắng chói chang
-Những bông hoa nhỏ vẫn nở bên bức tường rêu cũ
-Uống sương đêm, tắm ánh trăng và nghe tiếng đàn mỗi tối
-Lặng lẽ tỏa hương cho góc sân thượng thêm xanh.
-
-Đôi khi cuộc đời chỉ cần mình kiên nhẫn như thế
-Giữ một khoảng trời nhỏ cho những điều dịu dàng
-Dẫu gió ngoài kia có thổi qua bao mùa giông bão
-Vẫn nở một nụ cười ấm áp đón ánh đèn vàng.`,
-        audioUrl: "",
-        synth: { root: 293.66, scale: [0, 2, 4, 7, 9, 12, 14], tempo: 620, timbre: "guitar" },
-        building: { width: 136, height: 170, roof: "gable", facade: "#272756", roofColor: "#3c427a", accent: "#86efac", winStyle: "arch", cols: 3, rows: 2, balcony: true, vine: true, neon: "" }
-      },
-      {
-        id: 14, number: "14", title: "Điệu Waltz Của Những Đám Mây Tím", type: "star",
-        houseName: "Nhà Hát Mây Tím", duration: "04:20", durationSec: 260,
-        tags: ["#waltz", "#mộng_mơ", "#nhịp_3_4"],
-        story: "Giai điệu nhịp 3/4 bồng bềnh mô phỏng chuyển động chậm rãi của những dải mây tím trôi qua gương mặt tròn vành vạnh của mặt trăng.",
-        lyrics: `Một, hai, ba — đám mây tím khẽ xoay vòng
-Nắm tay ánh trăng nhảy điệu waltz giữa không trung
-Phố phường bên dưới hóa thành sàn nhảy lấp lánh
-Mỗi ánh đèn là một nốt nhạc đang ngân vang.
-
-Nhắm mắt lại đi, thả mình theo nhịp điệu bồng bềnh
-Chẳng còn trọng lực, chẳng còn những giờ giấc vội vàng
-Chỉ có ta và bầu trời rộng lớn không biên giới
-Khiêu vũ đến tận lúc bình minh hé rạng phương Đông.`,
-        audioUrl: "",
-        synth: { root: 261.63, scale: [0, 2, 4, 7, 9, 11, 14], tempo: 590, timbre: "flute" },
-        building: { width: 146, height: 214, roof: "dome", facade: "#2f225c", roofColor: "#582f87", accent: "#f9a8d4", winStyle: "arch", cols: 3, rows: 3, balcony: true, vine: false, neon: "#f472b6" }
-      },
-      {
-        id: 15, number: "15", title: "Lần Cuối Ta Nghe Chung Một Cuộn Băng", type: "dandelion",
-        houseName: "Căn Hộ Góc Phố Khuya", duration: "04:42", durationSec: 282,
-        tags: ["#ballad", "#chia_xa", "#cassette"],
-        story: "Bản ballad sâu lắng nhất album — kể về buổi tối cuối cùng hai người ngồi trên sân thượng nghe hết mặt B của cuộn băng cassette trước khi rời xa nhau.",
-        lyrics: `Mặt B cuộn băng sắp chạy đến vòng quay cuối
-Không ai nói lời nào, chỉ nghe tiếng gió thở dài
-Đôi tai nghe chia nửa, hai trái tim chung một nhịp
-Mà ngày mai mỗi người sẽ bước về một phương trời.
-
-Giữ lại giùm anh đoạn điệp khúc em thích nhất
-Để mai này giữa thành phố lạ, em không thấy chênh vênh
-Dẫu cuộn băng có dừng, bài hát vẫn còn vang mãi
-Trong ký ức của hai kẻ từng ngắm chung một vầng trăng.`,
-        audioUrl: "",
-        synth: { root: 220.0, scale: [0, 2, 3, 5, 7, 10, 12], tempo: 790, timbre: "guitar" },
-        building: { width: 134, height: 202, roof: "flat", facade: "#202350", roofColor: "#333970", accent: "#fde68a", winStyle: "rect", cols: 3, rows: 4, balcony: true, vine: false, neon: "#38bdf8" }
-      },
-      {
-        id: 16, number: "16", title: "Ánh Bạc Gọi Tên Người Mơ", type: "star",
-        houseName: "Thư Viện Ánh Bạc", duration: "03:55", durationSec: 235,
-        tags: ["#sáo_trúc", "#truyền_cảm_hứng", "#đêm_khuya"],
-        story: "Gửi tới tất cả những ai vẫn đang thức khuya theo đuổi giấc mơ âm nhạc, nghệ thuật hay một lý tưởng lặng lẽ nào đó của riêng mình.",
-        lyrics: `Này người bạn còn thức giữa đêm khuya thanh vắng
-Có phải trái tim bạn vẫn đang ấp ủ một giấc mơ?
-Đừng ngại bước chậm, đừng sợ đường đi còn tối
-Vì vầng trăng bạc trên cao vẫn luôn soi sáng từng bước chân.
-
-Hãy cứ hát lên khúc ca của riêng tâm hồn bạn
-Dẫu chỉ có gió đêm và những vì sao lắng nghe
-Rồi sẽ có một ngày ánh sáng từ những điều nhỏ bé
-Lan tỏa ấm áp như muôn ngàn ô cửa phố đêm.`,
-        audioUrl: "",
-        synth: { root: 329.63, scale: [0, 2, 5, 7, 9, 12, 16], tempo: 630, timbre: "flute" },
-        building: { width: 136, height: 224, roof: "witch", facade: "#252156", roofColor: "#423382", accent: "#e2e8f0", winStyle: "round", cols: 2, rows: 4, balcony: true, vine: true, neon: "" }
-      },
-      {
-        id: 17, number: "17", title: "Khi Bình Minh Chạm Mái Nhà (Outro)", type: "dandelion",
-        houseName: "Ngọn Hải Đăng Bình Minh", duration: "04:30", durationSec: 270,
-        tags: ["#outro", "#bình_minh", "#chữa_lành"],
-        story: "Khúc kết khép lại hành trình 17 bài hát: ánh trăng dần nhạt, tiếng sáo lắng xuống, nhường chỗ cho một buổi sớm mai tinh khôi và đầy hy vọng.",
-        lyrics: `Đặt ống sáo trúc xuống bên cây đàn guitar cũ
-Ngọn đèn dây vàng khẽ tắt khi chân trời ửng hồng
-Mười bảy bài hát đã bay đi như sao băng và hoa cỏ
-Gửi lại màn đêm những điều đẹp đẽ nhất lòng ta.
-
-Chào buổi sáng, thành phố sau một đêm đầy mộng mị
-Cảm ơn vầng trăng tròn đã lắng nghe hết những tâm tư
-Hẹn gặp lại nhau vào một đêm rằm khác
-Khi gió lại lên, và tiếng sáo lại ngân nga trên mái cổ.`,
-        audioUrl: "",
-        synth: { root: 261.63, scale: [0, 2, 4, 7, 9, 12, 14], tempo: 760, timbre: "flute" },
-        building: { width: 138, height: 244, roof: "spire", facade: "#2d2359", roofColor: "#5c357a", accent: "#fcd34d", winStyle: "arch", cols: 2, rows: 4, balcony: true, vine: true, neon: "" }
-      }
-    ];
-
-    /* ==========================================================
-       1. BACKGROUND IMAGE & UPLOAD HANDLER
-    ========================================================== */
-    const heroSection = document.getElementById("hero-rooftop");
-    const bgImage = document.getElementById("bg-image");
-    const bgFileInput = document.getElementById("bg-file-input");
-    const btnBgUpload = document.getElementById("btn-bg-upload");
-
-    function markBgLoaded() {
-      heroSection.classList.add("has-bg-image");
-    }
-
-    bgImage.addEventListener("load", markBgLoaded);
-    bgImage.addEventListener("error", () => heroSection.classList.remove("has-bg-image"));
-    if (bgImage.complete && bgImage.naturalWidth > 0) markBgLoaded();
-
-    try {
-      const savedBg = localStorage.getItem("album_custom_bg_dataurl");
-      if (savedBg) bgImage.src = savedBg;
-    } catch (_) {}
-
-    btnBgUpload.addEventListener("click", () => bgFileInput.click());
-    bgFileInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        bgImage.src = ev.target.result;
-        try { localStorage.setItem("album_custom_bg_dataurl", ev.target.result); } catch (_) {}
-      };
-      reader.readAsDataURL(file);
-    });
-
-    /* ==========================================================
-       2. AMBIENT STARDUST CANVAS IN HERO
-    ========================================================== */
-    const ambientCanvas = document.getElementById("ambient-canvas");
-    const ctx = ambientCanvas.getContext("2d");
-    let ambientParticles = [];
-
-    function resizeCanvas() {
-      ambientCanvas.width = heroSection.clientWidth;
-      ambientCanvas.height = heroSection.clientHeight;
-      const count = Math.min(75, Math.floor((ambientCanvas.width * ambientCanvas.height) / 19000));
-      ambientParticles = Array.from({ length: count }, () => ({
-        x: Math.random() * ambientCanvas.width,
-        y: Math.random() * ambientCanvas.height * 0.72,
-        r: Math.random() * 1.5 + 0.4,
-        alpha: Math.random() * 0.7 + 0.15,
-        speed: Math.random() * 0.014 + 0.004,
-        phase: Math.random() * Math.PI * 2,
-        gold: Math.random() > 0.72
-      }));
-    }
-
-    function drawAmbient(time) {
-      ctx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
-      for (const p of ambientParticles) {
-        const twinkle = 0.35 + 0.65 * Math.sin(time * p.speed + p.phase);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.gold
-          ? `rgba(253, 230, 138, ${p.alpha * twinkle})`
-          : `rgba(241, 245, 249, ${p.alpha * twinkle})`;
-        ctx.fill();
-      }
-      requestAnimationFrame(drawAmbient);
-    }
-
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-    requestAnimationFrame(drawAmbient);
-
-    /* ==========================================================
-       3. HERO SKY — 17 SAO BĂNG & HOA BỒ CÔNG ANH
-    ========================================================== */
-    const skyStage = document.getElementById("sky-stage");
-    let isSlowMo = false;
-    const floatingEntities = [];
-
-    function createDandelionSVG() {
-      return `
-        <svg class="dandelion-svg" viewBox="0 0 40 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g stroke="rgba(254, 249, 195, 0.92)" stroke-width="1.15" stroke-linecap="round">
-            <line x1="20" y1="18" x2="20" y2="4" />
-            <line x1="20" y1="18" x2="12" y2="6" />
-            <line x1="20" y1="18" x2="28" y2="6" />
-            <line x1="20" y1="18" x2="6" y2="11" />
-            <line x1="20" y1="18" x2="34" y2="11" />
-            <line x1="20" y1="18" x2="9" y2="16" />
-            <line x1="20" y1="18" x2="31" y2="16" />
-          </g>
-          <g fill="#ffffff">
-            <circle cx="20" cy="4" r="1.2" />
-            <circle cx="12" cy="6" r="1.1" />
-            <circle cx="28" cy="6" r="1.1" />
-            <circle cx="6" cy="11" r="1.05" />
-            <circle cx="34" cy="11" r="1.05" />
-          </g>
-          <path d="M20 18 Q21.5 29 19.5 39" stroke="rgba(253, 230, 138, 0.85)" stroke-width="1.25" stroke-linecap="round" />
-          <ellipse cx="19.5" cy="41.5" rx="2.5" ry="4.2" fill="#fde68a" />
-          <circle cx="19.5" cy="41.5" r="2" fill="#ffffff" opacity="0.85" />
-        </svg>
-      `;
-    }
-
-    function createStarVisual(angleDeg, tailLen) {
-      return `
-        <div class="star-shape" style="--star-angle:${angleDeg}deg; --tail-len:${tailLen}px;">
-          <div class="star-tail"></div>
-          <div class="star-core"></div>
-          <svg class="star-spark" viewBox="0 0 24 24" fill="none">
-            <path d="M12 1 L13.8 10.2 L23 12 L13.8 13.8 L12 23 L10.2 13.8 L1 12 L10.2 10.2 Z" fill="#ffffff" opacity="0.92"/>
-          </svg>
+    <!-- SECTION 1: ART & CAMERA -->
+    <section class="section" id="vision">
+      <div class="section-header">
+        <div class="section-icon icon-peach">🎨</div>
+        <div>
+          <h2>Đồ họa, Môi trường &amp; Hệ thống Góc nhìn</h2>
+          <p>Định hướng nghệ thuật thân thiện, giàu sức sống cùng cơ chế chuyển đổi camera mượt mà.</p>
         </div>
-      `;
-    }
+      </div>
 
-    function initCelestialTracks() {
-      skyStage.innerHTML = "";
-      floatingEntities.length = 0;
+      <div class="grid-2" style="margin-bottom: 22px;">
+        <div class="subcard">
+          <h3>✨ Phong cách 3D Stylized / Cute</h3>
+          <ul class="clean-list">
+            <li><strong>Tỷ lệ nhân vật:</strong> Chibi 1:2.5 hoặc 1:3 (đầu hơi lớn, tay chân bo tròn, biểu cảm khuôn mặt linh hoạt qua hệ thống mắt/miệng 2D decal trên nền 3D).</li>
+            <li><strong>Bảng màu (Color Palette):</strong> Tông pastel ấm áp, độ bão hòa vừa phải (xanh lá non, vàng nắng, kem sữa, xanh dương trời) giúp chơi lâu không mỏi mắt.</li>
+            <li><strong>Shader &amp; Vật liệu:</strong> Dùng Cel-shading mềm (Soft Toon Shader) kết hợp Rim Light (ánh sáng viền) để vật thể nổi khối dễ thương như đồ chơi gỗ/đất sét mịn.</li>
+          </ul>
+        </div>
+        <div class="subcard">
+          <h3>🌤️ Chu kỳ Ngày/Đêm &amp; Thời tiết Động</h3>
+          <ul class="clean-list">
+            <li><strong>Chu kỳ thời gian:</strong> 1 ngày trong game = 24 phút thực tế (1 giờ game = 1 phút thực). Ánh sáng chuyển mượt: Bình minh hồng → Trưa trong trẻo → Hoàng hôn cam → Đêm xanh tím với đèn đường tự bật.</li>
+            <li><strong>4 trạng thái thời tiết:</strong> Nắng đẹp (tăng tốc độ vui vẻ), Mưa rào (tự động tưới cây, xuất hiện cá hiếm), Tuyết rơi mùa đông (phủ trắng mái nhà, NPC mặc áo khoác), Gió lớn (cánh hoa/lá bay theo hướng gió).</li>
+            <li><strong>Âm thanh môi trường (Ambience):</strong> Chim hót buổi sáng, tiếng sóng biển, tiếng mưa rơi trên mái tôn/kính khi ở trong nhà.</li>
+          </ul>
+        </div>
+      </div>
 
-      const w = heroSection.clientWidth;
-      const h = heroSection.clientHeight;
-      let starIdx = 0;
-      let dandIdx = 0;
+      <h3 style="margin-bottom: 12px;">👁️ Cơ chế Chuyển đổi Góc nhìn Linh hoạt (Nhấn phím <code>V</code> hoặc cuộn chuột)</h3>
+      <div class="cam-switcher">
+        <button class="cam-btn active" onclick="switchCam('tps', this)">🏃 Góc nhìn thứ ba (TPS — Mặc định)</button>
+        <button class="cam-btn" onclick="switchCam('fps', this)">🏠 Góc nhìn thứ nhất (FPS — Nhập vai)</button>
+      </div>
 
-      ALBUM_TRACKS.forEach((track) => {
-        const el = document.createElement("div");
-        el.className = `celestial-track type-${track.type}`;
-        el.dataset.trackId = track.id;
-
-        let entity;
-        if (track.type === "star") {
-          const angleDeg = 148 + (starIdx % 3) * 6;
-          const rad = (angleDeg * Math.PI) / 180;
-          const speed = 36 + (starIdx % 4) * 11;
-          const tailLen = 64 + (starIdx % 3) * 18;
-
-          el.innerHTML = `
-            <div class="playing-ring"></div>
-            <div class="celestial-visual">${createStarVisual(angleDeg, tailLen)}</div>
-            <span class="track-micro-badge">${track.number}</span>
-            <div class="track-tooltip">
-              <span>✦</span>
-              <span class="tooltip-num">${track.number}.</span>
-              <span>${track.title}</span>
-            </div>
-          `;
-
-          entity = {
-            track, el, type: "star",
-            x: (w * 0.14) + ((starIdx * 0.115) % 0.82) * w,
-            y: (h * 0.08) + ((starIdx * 0.068) % 0.4) * h,
-            vx: Math.cos(rad) * speed,
-            vy: Math.sin(rad) * speed,
-            paused: false
-          };
-          starIdx++;
-        } else {
-          const baseX = w * (0.08 + ((dandIdx * 0.098) % 0.84));
-          const startY = h * (0.28 + ((dandIdx * 0.082) % 0.56));
-          const swayDur = (3.6 + (dandIdx % 4) * 0.7).toFixed(1);
-
-          el.innerHTML = `
-            <div class="playing-ring"></div>
-            <div class="celestial-visual" style="--sway-dur:${swayDur}s;">${createDandelionSVG()}</div>
-            <span class="track-micro-badge">${track.number}</span>
-            <div class="track-tooltip">
-              <span>❀</span>
-              <span class="tooltip-num">${track.number}.</span>
-              <span>${track.title}</span>
-            </div>
-          `;
-
-          entity = {
-            track, el, type: "dandelion",
-            x: baseX, y: startY,
-            vy: -(15 + (dandIdx % 4) * 4.5),
-            vxDrift: 7 + (dandIdx % 3) * 3,
-            swayAmp: 17 + (dandIdx % 3) * 8,
-            swayFreq: 0.55 + (dandIdx % 4) * 0.14,
-            phase: dandIdx * 1.15,
-            age: 0,
-            paused: false
-          };
-          dandIdx++;
-        }
-
-        el.addEventListener("mouseenter", () => {
-          entity.paused = true;
-          el.classList.add("is-hovered");
-          el.classList.toggle("tooltip-below", entity.y < 105);
-        });
-
-        el.addEventListener("mouseleave", () => {
-          entity.paused = false;
-          el.classList.remove("is-hovered");
-        });
-
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
-          openTrackModal(track.id);
-        });
-
-        skyStage.appendChild(el);
-        floatingEntities.push(entity);
-      });
-    }
-
-    let lastFrameTime = performance.now();
-    function animateSky(now) {
-      const dt = Math.min((now - lastFrameTime) / 1000, 0.06);
-      lastFrameTime = now;
-
-      const w = heroSection.clientWidth;
-      const h = heroSection.clientHeight;
-      const speedFactor = isSlowMo ? 0.22 : 1.0;
-
-      for (const item of floatingEntities) {
-        if (!item.paused) {
-          if (item.type === "star") {
-            item.x += item.vx * dt * speedFactor;
-            item.y += item.vy * dt * speedFactor;
-            if (item.x < -110 || item.y > h * 0.62) {
-              if (Math.random() > 0.35) {
-                item.x = w * (0.38 + Math.random() * 0.66);
-                item.y = -40 - Math.random() * 35;
-              } else {
-                item.x = w + 50;
-                item.y = h * (0.04 + Math.random() * 0.32);
-              }
-            }
-          } else {
-            item.age += dt * speedFactor;
-            item.y += item.vy * dt * speedFactor;
-            item.x += (item.vxDrift + Math.cos(item.age * item.swayFreq + item.phase) * item.swayAmp) * dt * speedFactor;
-            if (item.y < -60 || item.x > w + 70) {
-              item.y = h + 25 + Math.random() * 45;
-              item.x = w * (0.06 + Math.random() * 0.68);
-            }
-          }
-        }
-        item.el.style.transform = `translate3d(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px, 0)`;
-      }
-      requestAnimationFrame(animateSky);
-    }
-
-    initCelestialTracks();
-    requestAnimationFrame(animateSky);
-
-    /* ==========================================================
-       4. THÀNH PHỐ 17 TÒA NHÀ CỔ TÍCH (PROCEDURAL SVG ARCHITECT)
-    ========================================================== */
-    const cityRow1 = document.getElementById("city-row-1");
-    const cityRow2 = document.getElementById("city-row-2");
-
-    function buildFairyBuildingSVG(track) {
-      const b = track.building;
-      const W = 136;
-      const roofH = 66;
-      const bodyH = Math.round(b.height * 0.72);
-      const H = roofH + bodyH + 10;
-      const bodyX = 14;
-      const bodyW = W - 28;
-      const bodyY = roofH;
-
-      // 1. Roof shapes
-      let roofSvg = "";
-      if (b.roof === "spire") {
-        roofSvg = `
-          <polygon points="${W/2},6 ${bodyX - 6},${bodyY + 2} ${bodyX + bodyW + 6},${bodyY + 2}" fill="${b.roofColor}" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
-          <line x1="${W/2}" y1="0" x2="${W/2}" y2="10" stroke="${b.accent}" stroke-width="1.8"/>
-          <circle cx="${W/2}" cy="4" r="2.6" fill="${b.accent}"/>
-          <circle cx="${W/2}" cy="${bodyY - 18}" r="7" class="win-pane" fill="#fbbf24" stroke="#12102a" stroke-width="1.6"/>
-        `;
-      } else if (b.roof === "gable") {
-        roofSvg = `
-          <polygon points="${W/2},18 ${bodyX - 8},${bodyY + 3} ${bodyX + bodyW + 8},${bodyY + 3}" fill="${b.roofColor}" stroke="rgba(255,255,255,0.2)" stroke-width="1.2"/>
-          <rect x="${bodyX + bodyW - 22}" y="22" width="11" height="22" rx="2" fill="${b.facade}" stroke="rgba(255,255,255,0.16)"/>
-          <circle cx="${W/2}" cy="${bodyY - 15}" r="6.5" class="win-pane" fill="#fde68a" stroke="#14122e" stroke-width="1.5"/>
-        `;
-      } else if (b.roof === "mansard") {
-        roofSvg = `
-          <polygon points="${bodyX + 12},24 ${bodyX + bodyW - 12},24 ${bodyX + bodyW + 5},${bodyY + 2} ${bodyX - 5},${bodyY + 2}" fill="${b.roofColor}" stroke="rgba(255,255,255,0.2)" stroke-width="1.2"/>
-          <rect x="${bodyX + 22}" y="34" width="14" height="18" rx="7" class="win-pane" fill="#fbbf24" stroke="#14122e" stroke-width="1.5"/>
-          <rect x="${bodyX + bodyW - 36}" y="34" width="14" height="18" rx="7" class="win-pane" fill="#fbbf24" stroke="#14122e" stroke-width="1.5"/>
-        `;
-      } else if (b.roof === "dome") {
-        roofSvg = `
-          <path d="M${bodyX + 6},${bodyY + 2} Q${bodyX + 6},16 ${W/2},14 Q${bodyX + bodyW - 6},16 ${bodyX + bodyW - 6},${bodyY + 2} Z" fill="${b.roofColor}" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
-          <line x1="${W/2}" y1="4" x2="${W/2}" y2="15" stroke="${b.accent}" stroke-width="1.8"/>
-          <circle cx="${W/2}" cy="4" r="2.8" fill="${b.accent}"/>
-          <path d="M${bodyX + 2},${bodyY + 2} L${bodyX + bodyW - 2},${bodyY + 2}" stroke="${b.accent}" stroke-width="2" opacity="0.65"/>
-        `;
-      } else if (b.roof === "witch") {
-        roofSvg = `
-          <path d="M${W/2},4 Q${W/2 + 8},36 ${bodyX + bodyW + 10},${bodyY + 3} L${bodyX - 10},${bodyY + 3} Q${W/2 - 8},36 ${W/2},4 Z" fill="${b.roofColor}" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
-          <circle cx="${W/2}" cy="4" r="2.5" fill="${b.accent}"/>
-          <rect x="${W/2 - 7}" y="${bodyY - 22}" width="14" height="17" rx="7" class="win-pane" fill="#fde68a" stroke="#151232" stroke-width="1.4"/>
-        `;
-      } else if (b.roof === "clocktower") {
-        roofSvg = `
-          <polygon points="${W/2},2 ${bodyX + 8},34 ${bodyX + bodyW - 8},34" fill="${b.roofColor}" stroke="rgba(255,255,255,0.24)" stroke-width="1.2"/>
-          <rect x="${bodyX + 10}" y="34" width="${bodyW - 20}" height="${bodyY - 32}" fill="${b.facade}" stroke="rgba(255,255,255,0.18)"/>
-          <circle cx="${W/2}" cy="50" r="12" class="win-pane" fill="#fef08a" stroke="${b.accent}" stroke-width="2"/>
-          <line x1="${W/2}" y1="50" x2="${W/2}" y2="43" stroke="#17153b" stroke-width="1.6" stroke-linecap="round"/>
-          <line x1="${W/2}" y1="50" x2="${W/2 + 6}" y2="52" stroke="#17153b" stroke-width="1.6" stroke-linecap="round"/>
-        `;
-      } else if (b.roof === "pagoda") {
-        roofSvg = `
-          <path d="M${bodyX - 8},${bodyY + 2} Q${W/2},${bodyY - 22} ${bodyX + bodyW + 8},${bodyY + 2} L${bodyX + bodyW - 4},${bodyY + 6} L${bodyX + 4},${bodyY + 6} Z" fill="${b.roofColor}" stroke="rgba(255,255,255,0.22)"/>
-          <path d="M${bodyX + 6},${bodyY - 16} Q${W/2},${bodyY - 40} ${bodyX + bodyW - 6},${bodyY - 16} Z" fill="${b.roofColor}" stroke="rgba(255,255,255,0.22)"/>
-          <circle cx="${W/2}" cy="${bodyY - 34}" r="2.5" fill="${b.accent}"/>
-        `;
-      } else {
-        // Flat rooftop with glowing fairy string lights
-        roofSvg = `
-          <rect x="${bodyX - 3}" y="${bodyY - 8}" width="${bodyW + 6}" height="10" rx="2" fill="${b.roofColor}" stroke="rgba(255,255,255,0.2)"/>
-          <line x1="${bodyX + 14}" y1="${bodyY - 8}" x2="${bodyX + 14}" y2="${bodyY - 26}" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
-          <line x1="${bodyX + bodyW - 14}" y1="${bodyY - 8}" x2="${bodyX + bodyW - 14}" y2="${bodyY - 26}" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
-          <path d="M${bodyX + 14},${bodyY - 24} Q${W/2},${bodyY - 12} ${bodyX + bodyW - 14},${bodyY - 24}" fill="none" stroke="rgba(253,230,138,0.65)" stroke-width="1.2"/>
-          <circle cx="${bodyX + 32}" cy="${bodyY - 20}" r="2.2" fill="#fde68a"/>
-          <circle cx="${W/2}" cy="${bodyY - 18}" r="2.5" fill="#fef08a"/>
-          <circle cx="${bodyX + bodyW - 32}" cy="${bodyY - 20}" r="2.2" fill="#fde68a"/>
-        `;
-      }
-
-      // 2. Windows grid
-      let windowsSvg = "";
-      const padX = 12;
-      const padTop = 14;
-      const availW = bodyW - padX * 2;
-      const availH = bodyH - padTop - 34;
-      const cellW = availW / b.cols;
-      const cellH = availH / b.rows;
-      const winW = Math.min(18, cellW * 0.58);
-      const winH = Math.min(22, cellH * 0.62);
-
-      for (let r = 0; r < b.rows; r++) {
-        for (let c = 0; c < b.cols; c++) {
-          const wx = bodyX + padX + c * cellW + (cellW - winW) / 2;
-          const wy = bodyY + padTop + r * cellH + (cellH - winH) / 2;
-          const isLit = (r + c + track.id) % 3 !== 0;
-          const fillCol = isLit ? "#fbbf24" : "#3f386b";
-          if (b.winStyle === "arch") {
-            windowsSvg += `
-              <path d="M${wx},${wy + winH} L${wx},${wy + winW/2} A${winW/2},${winW/2} 0 0,1 ${wx + winW},${wy + winW/2} L${wx + winW},${wy + winH} Z"
-                class="win-pane" fill="${fillCol}" stroke="#12102a" stroke-width="1.3"/>
-            `;
-          } else if (b.winStyle === "round") {
-            const rad = Math.min(winW, winH) / 2;
-            windowsSvg += `
-              <circle cx="${wx + winW/2}" cy="${wy + winH/2}" r="${rad}"
-                class="win-pane" fill="${fillCol}" stroke="#12102a" stroke-width="1.3"/>
-            `;
-          } else {
-            windowsSvg += `
-              <rect x="${wx}" y="${wy}" width="${winW}" height="${winH}" rx="2.5"
-                class="win-pane" fill="${fillCol}" stroke="#12102a" stroke-width="1.3"/>
-            `;
-          }
-        }
-      }
-
-      // 3. Optional Balcony with wrought-iron railing & warm lantern
-      let balconySvg = "";
-      if (b.balcony) {
-        const by = bodyY + bodyH - 54;
-        balconySvg = `
-          <rect x="${bodyX - 4}" y="${by}" width="${bodyW + 8}" height="5" rx="2" fill="#161436" stroke="rgba(253,230,138,0.35)" stroke-width="0.9"/>
-          <g stroke="rgba(226,232,240,0.42)" stroke-width="1">
-            <line x1="${bodyX + 2}" y1="${by - 9}" x2="${bodyX + bodyW - 2}" y2="${by - 9}"/>
-            <line x1="${bodyX + 12}" y1="${by - 9}" x2="${bodyX + 12}" y2="${by}"/>
-            <line x1="${W/2}" y1="${by - 9}" x2="${W/2}" y2="${by}"/>
-            <line x1="${bodyX + bodyW - 12}" y1="${by - 9}" x2="${bodyX + bodyW - 12}" y2="${by}"/>
-          </g>
-        `;
-      }
-
-      // 4. Optional Trailing Ivy Vines with tiny blossoms
-      let vineSvg = "";
-      if (b.vine) {
-        vineSvg = `
-          <path d="M${bodyX + 2},${bodyY + 4} Q${bodyX + 12},${bodyY + 34} ${bodyX + 4},${bodyY + 66} Q${bodyX + 10},${bodyY + 92} ${bodyX + 3},${bodyY + 114}"
-            fill="none" stroke="#4ade80" stroke-width="1.7" opacity="0.58" stroke-linecap="round"/>
-          <circle cx="${bodyX + 8}" cy="${bodyY + 26}" r="2.2" fill="#c084fc" opacity="0.8"/>
-          <circle cx="${bodyX + 5}" cy="${bodyY + 56}" r="2.1" fill="#fde68a" opacity="0.85"/>
-          <circle cx="${bodyX + 7}" cy="${bodyY + 88}" r="2" fill="#c084fc" opacity="0.8"/>
-        `;
-      }
-
-      // 5. Optional Small Pastel Neon Sign
-      let neonSvg = "";
-      if (b.neon) {
-        neonSvg = `
-          <rect x="${bodyX + bodyW - 2}" y="${bodyY + 22}" width="10" height="28" rx="3"
-            fill="${b.neon}" opacity="0.85" stroke="#ffffff" stroke-width="0.8"/>
-        `;
-      }
-
-      // 6. Fairy Arched Entrance Door with warm doorway light
-      const doorW = 20;
-      const doorH = 26;
-      const doorX = W / 2 - doorW / 2;
-      const doorY = bodyY + bodyH - doorH;
-      const doorSvg = `
-        <path d="M${doorX},${bodyY + bodyH} L${doorX},${doorY + 9} A${doorW/2},${doorW/2} 0 0,1 ${doorX + doorW},${doorY + 9} L${doorX + doorW},${bodyY + bodyH} Z"
-          class="win-pane" fill="#f59e0b" stroke="#13102c" stroke-width="1.5"/>
-        <circle cx="${doorX - 6}" cy="${doorY + 6}" r="2.3" fill="#fef08a"/>
-        <circle cx="${doorX + doorW + 6}" cy="${doorY + 6}" r="2.3" fill="#fef08a"/>
-      `;
-
-      return `
-        <svg class="building-svg" viewBox="0 0 ${W} ${H}" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Main Facade -->
-          <rect x="${bodyX}" y="${bodyY}" width="${bodyW}" height="${bodyH}" rx="3"
-            fill="${b.facade}" stroke="rgba(255,255,255,0.18)" stroke-width="1.3"/>
-          <!-- Side subtle highlight -->
-          <rect x="${bodyX}" y="${bodyY}" width="10" height="${bodyH}" fill="rgba(255,255,255,0.045)"/>
-          ${roofSvg}
-          ${windowsSvg}
-          ${balconySvg}
-          ${vineSvg}
-          ${neonSvg}
-          ${doorSvg}
-        </svg>
-      `;
-    }
-
-    const buildingElements = new Map();
-
-    function renderCityBuildings() {
-      cityRow1.innerHTML = "";
-      cityRow2.innerHTML = "";
-      buildingElements.clear();
-
-      ALBUM_TRACKS.forEach((track, idx) => {
-        const unit = document.createElement("div");
-        unit.className = "building-unit";
-        unit.tabIndex = 0;
-        unit.setAttribute("role", "button");
-        unit.setAttribute("aria-label", `Track ${track.number}: ${track.title}`);
-        unit.style.setProperty("--b-width", `${track.building.width}px`);
-
-        unit.innerHTML = `
-          <div class="rooftop-beat" aria-hidden="true">
-            <span></span><span></span><span></span><span></span><span></span>
+      <div id="cam-tps" class="cam-panel active">
+        <div class="grid-2">
+          <div>
+            <strong>Ứng dụng tối ưu:</strong>
+            <ul class="clean-list">
+              <li>Khám phá thành phố, lái xe đạp/ô tô, ngắm nhìn toàn cảnh nhân vật và trang phục.</li>
+              <li>Làm nông diện rộng (cày đất, gieo hạt, thu hoạch theo lưới ô vuông dễ căn chỉnh).</li>
+              <li>Tương tác xã hội, tham gia lễ hội và chụp ảnh kỷ niệm.</li>
+            </ul>
           </div>
-          <span class="rooftop-note" aria-hidden="true">♪</span>
-          <span class="rooftop-note note-2" aria-hidden="true">♫</span>
-
-          <div class="building-tooltip">
-            <div class="bt-top">
-              <span class="bt-num">${track.number}.</span>
-              <span>${track.title}</span>
-            </div>
-            <div class="bt-sub">${track.building.houseName} • ${track.duration}</div>
+          <div>
+            <strong>Thiết lập kỹ thuật:</strong>
+            <ul class="clean-list">
+              <li>Camera đặt phía sau-trên nhân vật (góc nghiêng nhẹ 25°–35°), hỗ trợ xoay 360° tự do.</li>
+              <li>Tự động xử lý va chạm tường (Camera Collision) và làm mờ vật cản (Dither Transparency) khi đi qua tán cây.</li>
+            </ul>
           </div>
+        </div>
+      </div>
 
-          ${buildFairyBuildingSVG(track)}
-          <span class="building-plaque">${track.number}</span>
-        `;
-
-        unit.addEventListener("click", () => openTrackModal(track.id));
-        unit.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            openTrackModal(track.id);
-          }
-        });
-
-        if (idx < 8) cityRow1.appendChild(unit);
-        else cityRow2.appendChild(unit);
-
-        buildingElements.set(track.id, unit);
-      });
-    }
-
-    renderCityBuildings();
-
-    /* ==========================================================
-       5. AUDIO ENGINE (MP3 + WEB AUDIO DEMO SYNTH)
-    ========================================================== */
-    const htmlAudio = new Audio();
-    let audioCtx = null;
-    let synthTimer = null;
-    let synthStep = 0;
-    let activeTrackId = null;
-    let isPlaying = false;
-    let currentSec = 0;
-    let progressInterval = null;
-
-    function ensureAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
-      }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    }
-
-    function playSynthNote(freq, timbre, durationSec) {
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const subOsc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const filter = audioCtx.createBiquadFilter();
-
-      if (timbre === "flute") {
-        osc.type = "sine";
-        subOsc.type = "triangle";
-        subOsc.frequency.setValueAtTime(freq * 2, now);
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(1650, now);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.075, now + 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.045, now + durationSec * 0.65);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-      } else {
-        osc.type = "triangle";
-        subOsc.type = "sine";
-        subOsc.frequency.setValueAtTime(freq * 0.5, now);
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(1250, now);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.085, now + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec * 1.15);
-      }
-
-      osc.frequency.setValueAtTime(freq, now);
-      const subGain = audioCtx.createGain();
-      subGain.gain.value = 0.22;
-
-      osc.connect(filter);
-      subOsc.connect(subGain);
-      subGain.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc.start(now);
-      subOsc.start(now);
-      osc.stop(now + durationSec * 1.25);
-      subOsc.stop(now + durationSec * 1.25);
-    }
-
-    function startDemoSynth(track) {
-      stopDemoSynth();
-      ensureAudioContext();
-      if (!audioCtx) return;
-      const { root, scale, tempo, timbre } = track.synth;
-      const pattern = [0, 2, 4, 5, 4, 3, 2, 1, 0, 4, 6, 5, 4, 2, 3, 1];
-
-      const trigger = () => {
-        if (!isPlaying) return;
-        const idx = pattern[synthStep % pattern.length];
-        const semitone = scale[idx % scale.length];
-        const octaveShift = synthStep % 8 === 4 ? 12 : 0;
-        const freq = root * Math.pow(2, (semitone + octaveShift) / 12);
-        playSynthNote(freq, timbre, (tempo / 1000) * 1.65);
-        synthStep++;
-      };
-
-      trigger();
-      synthTimer = setInterval(trigger, tempo);
-    }
-
-    function stopDemoSynth() {
-      if (synthTimer) {
-        clearInterval(synthTimer);
-        synthTimer = null;
-      }
-    }
-
-    /* ==========================================================
-       6. MODAL, PLAYER & SYNC WITH SKY + BUILDINGS
-    ========================================================== */
-    const modalBackdrop = document.getElementById("modal-backdrop");
-    const modalClose = document.getElementById("modal-close");
-    const modalTrackNum = document.getElementById("modal-track-num");
-    const modalHouseName = document.getElementById("modal-house-name");
-    const modalDuration = document.getElementById("modal-duration");
-    const modalTitle = document.getElementById("modal-title");
-    const modalTags = document.getElementById("modal-tags");
-    const modalStory = document.getElementById("modal-story");
-    const modalLyrics = document.getElementById("modal-lyrics");
-    const playerPanel = document.getElementById("player-panel");
-    const visualizerWrap = document.getElementById("visualizer-wrap");
-    const progressTrack = document.getElementById("progress-track");
-    const progressFill = document.getElementById("progress-fill");
-    const currentTimeEl = document.getElementById("current-time");
-    const totalTimeEl = document.getElementById("total-time");
-    const btnPlayMain = document.getElementById("btn-play-main");
-    const mainPlayIcon = document.getElementById("main-play-icon");
-    const btnPrev = document.getElementById("btn-prev");
-    const btnNext = document.getElementById("btn-next");
-    const audioModeNote = document.getElementById("audio-mode-note");
-
-    const miniPlayer = document.getElementById("mini-player");
-    const miniPlayBtn = document.getElementById("mini-play-btn");
-    const miniPlayIcon = document.getElementById("mini-play-icon");
-    const miniInfo = document.getElementById("mini-info");
-    const miniTrackNum = document.getElementById("mini-track-num");
-    const miniTrackTitle = document.getElementById("mini-track-title");
-
-    const WAVE_BAR_COUNT = 26;
-    const waveBars = [];
-    for (let i = 0; i < WAVE_BAR_COUNT; i++) {
-      const bar = document.createElement("div");
-      bar.className = "wave-bar";
-      visualizerWrap.appendChild(bar);
-      waveBars.push(bar);
-    }
-
-    function animateVisualizer(time) {
-      for (let i = 0; i < waveBars.length; i++) {
-        if (isPlaying) {
-          const centerWeight = 1 - Math.abs(i - WAVE_BAR_COUNT / 2) / (WAVE_BAR_COUNT / 1.7);
-          const wave = Math.sin(time * 0.0085 + i * 0.55) * 0.5 + Math.cos(time * 0.013 - i * 0.35) * 0.5;
-          const heightPx = 6 + Math.max(0, (wave + 1) * 15 * Math.max(0.35, centerWeight));
-          waveBars[i].style.height = `${heightPx.toFixed(1)}px`;
-        } else {
-          waveBars[i].style.height = "6px";
-        }
-      }
-      requestAnimationFrame(animateVisualizer);
-    }
-    requestAnimationFrame(animateVisualizer);
-
-    function formatTime(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-    }
-
-    function getTrackById(id) {
-      return ALBUM_TRACKS.find((t) => t.id === id) || ALBUM_TRACKS[0];
-    }
-
-    function syncVisualStates() {
-      const iconSvg = isPlaying
-        ? '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>'
-        : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
-
-      mainPlayIcon.innerHTML = iconSvg;
-      miniPlayIcon.innerHTML = iconSvg;
-      playerPanel.classList.toggle("is-playing", isPlaying);
-      miniPlayer.classList.toggle("is-playing", isPlaying);
-
-      // Highlight Sky Object
-      floatingEntities.forEach((item) => {
-        item.el.classList.toggle("is-playing", isPlaying && item.track.id === activeTrackId);
-      });
-
-      // Highlight City Building + Rooftop Equalizer
-      buildingElements.forEach((el, id) => {
-        el.classList.toggle("is-playing", isPlaying && id === activeTrackId);
-      });
-
-      renderTracklist();
-    }
-
-    function updateProgressUI(track) {
-      const pct = Math.min(100, (currentSec / track.durationSec) * 100);
-      progressFill.style.width = `${pct}%`;
-      currentTimeEl.textContent = formatTime(currentSec);
-      totalTimeEl.textContent = track.duration;
-    }
-
-    function loadTrack(trackId, autoPlay = false) {
-      const track = getTrackById(trackId);
-      const isNewTrack = activeTrackId !== track.id;
-      activeTrackId = track.id;
-
-      if (isNewTrack) {
-        stopPlayback(false);
-        currentSec = 0;
-        synthStep = 0;
-      }
-
-      modalTrackNum.textContent = `Track ${track.number} / 17`;
-      modalHouseName.textContent = `🏛 ${track.building.houseName}`;
-      modalDuration.textContent = track.duration;
-      modalTitle.textContent = track.title;
-      modalStory.textContent = track.story;
-      modalLyrics.textContent = track.lyrics;
-      modalLyrics.scrollTop = 0;
-      modalTags.innerHTML = track.tags.map((t) => `<span class="tag-chip">${t}</span>`).join("");
-
-      miniTrackNum.textContent = `Track ${track.number} / 17`;
-      miniTrackTitle.textContent = track.title;
-      miniPlayer.classList.add("is-visible");
-
-      audioModeNote.textContent = track.audioUrl
-        ? "Đang phát tệp âm thanh gốc của album."
-        : "Đang phát giai điệu demo tương tác (Sáo Trúc & Acoustic) — gắn link .mp3 trong ALBUM_TRACKS để phát nhạc thật.";
-
-      updateProgressUI(track);
-      syncVisualStates();
-      if (autoPlay) startPlayback();
-    }
-
-    function startPlayback() {
-      if (!activeTrackId) loadTrack(1, false);
-      const track = getTrackById(activeTrackId);
-      isPlaying = true;
-
-      if (track.audioUrl) {
-        if (htmlAudio.src !== track.audioUrl) htmlAudio.src = track.audioUrl;
-        htmlAudio.currentTime = currentSec;
-        htmlAudio.play().catch(() => {});
-      } else {
-        startDemoSynth(track);
-      }
-
-      clearInterval(progressInterval);
-      progressInterval = setInterval(() => {
-        if (!isPlaying) return;
-        if (track.audioUrl && !isNaN(htmlAudio.currentTime)) currentSec = htmlAudio.currentTime;
-        else currentSec += 0.25;
-
-        if (currentSec >= track.durationSec) {
-          nextTrack();
-          return;
-        }
-        updateProgressUI(track);
-      }, 250);
-
-      syncVisualStates();
-    }
-
-    function stopPlayback(keepUI = true) {
-      isPlaying = false;
-      stopDemoSynth();
-      htmlAudio.pause();
-      clearInterval(progressInterval);
-      if (keepUI) syncVisualStates();
-    }
-
-    function togglePlay() {
-      if (isPlaying) stopPlayback(true);
-      else startPlayback();
-    }
-
-    function nextTrack() {
-      const idx = ALBUM_TRACKS.findIndex((t) => t.id === activeTrackId);
-      loadTrack(ALBUM_TRACKS[(idx + 1) % ALBUM_TRACKS.length].id, true);
-    }
-
-    function prevTrack() {
-      const idx = ALBUM_TRACKS.findIndex((t) => t.id === activeTrackId);
-      loadTrack(ALBUM_TRACKS[(idx - 1 + ALBUM_TRACKS.length) % ALBUM_TRACKS.length].id, true);
-    }
-
-    function openTrackModal(trackId) {
-      closeDrawer();
-      loadTrack(trackId, false);
-      modalBackdrop.classList.add("is-open");
-    }
-
-    function closeTrackModal() {
-      modalBackdrop.classList.remove("is-open");
-    }
-
-    modalClose.addEventListener("click", closeTrackModal);
-    modalBackdrop.addEventListener("click", (e) => {
-      if (e.target === modalBackdrop) closeTrackModal();
-    });
-    btnPlayMain.addEventListener("click", togglePlay);
-    miniPlayBtn.addEventListener("click", togglePlay);
-    miniInfo.addEventListener("click", () => { if (activeTrackId) openTrackModal(activeTrackId); });
-    btnNext.addEventListener("click", nextTrack);
-    btnPrev.addEventListener("click", prevTrack);
-
-    progressTrack.addEventListener("click", (e) => {
-      if (!activeTrackId) return;
-      const track = getTrackById(activeTrackId);
-      const rect = progressTrack.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      currentSec = ratio * track.durationSec;
-      if (track.audioUrl) htmlAudio.currentTime = currentSec;
-      updateProgressUI(track);
-    });
-
-    /* ==========================================================
-       7. TRACKLIST DRAWER & SCROLL-AWARE BACK-TO-ROOFTOP BUTTON
-    ========================================================== */
-    const btnTracklist = document.getElementById("btn-tracklist");
-    const drawerOverlay = document.getElementById("drawer-overlay");
-    const tracklistDrawer = document.getElementById("tracklist-drawer");
-    const drawerClose = document.getElementById("drawer-close");
-    const drawerList = document.getElementById("drawer-list");
-
-    function renderTracklist() {
-      drawerList.innerHTML = ALBUM_TRACKS.map((t) => {
-        const playingCls = isPlaying && activeTrackId === t.id ? "is-playing" : "";
-        return `
-          <div class="track-row ${playingCls}" data-id="${t.id}">
-            <span class="row-num">${t.number}</span>
-            <div class="row-info">
-              <div class="row-title">${t.title}</div>
-              <div class="row-meta">${t.building.houseName} • ${t.tags[0]}</div>
-            </div>
-            <span class="row-dur">${t.duration}</span>
+      <div id="cam-fps" class="cam-panel">
+        <div class="grid-2">
+          <div>
+            <strong>Ứng dụng tối ưu:</strong>
+            <ul class="clean-list">
+              <li><strong>Trang trí nội thất &amp; Xây nhà:</strong> Căn chỉnh từng khung tranh, chậu cây, đèn bàn ở khoảng cách gần.</li>
+              <li><strong>Nấu ăn &amp; Pha chế:</strong> Tăng tính nhập vai khi đứng quầy bar quán cà phê hoặc bếp tiệm bánh.</li>
+              <li><strong>Tham quan trong nhà / Siêu thị:</strong> Ngắm chi tiết gian hàng và trò chuyện trực diện với NPC.</li>
+            </ul>
           </div>
-        `;
-      }).join("");
+          <div>
+            <strong>Thiết lập kỹ thuật:</strong>
+            <ul class="clean-list">
+              <li>Chuyển đổi mượt (Smooth Blend 0.35s) ẩn mesh đầu nhân vật, chỉ hiển thị mô hình hai tay cầm dụng cụ/đồ vật.</li>
+              <li>Bật tâm ngắm chấm tròn nhỏ (Reticle) tự đổi biểu tượng theo vật thể tương tác (bàn tay, búa, muỗng, trò chuyện).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      drawerList.querySelectorAll(".track-row").forEach((row) => {
-        row.addEventListener("click", () => {
-          openTrackModal(Number(row.dataset.id));
-          startPlayback();
-        });
-      });
+    <!-- SECTION 2: WORLD & MAP -->
+    <section class="section" id="world">
+      <div class="section-header">
+        <div class="section-icon icon-sky">🗺️</div>
+        <div>
+          <h2>Thiết kế Thế giới Mở &amp; Hệ thống NPC Sống động</h2>
+          <p>Bản đồ liền mạch (Seamless Open World) kết hợp hài hòa giữa đô thị hiện đại và vùng ngoại ô yên bình.</p>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 20px;">
+        <div class="subcard">
+          <h3>🏙️ 1. Khu Trung tâm Thành phố</h3>
+          <p>Trung tâm thương mại (mua nội thất, quần áo), siêu thị nguyên liệu, quán cà phê, tiệm bánh, quảng trường tổ chức lễ hội và trạm xe buýt trung tâm.</p>
+        </div>
+        <div class="subcard">
+          <h3>🏘️ 2. Khu Dân cư &amp; Công viên</h3>
+          <p>Nhà riêng của các NPC, công viên trung tâm có hồ nước, khu vui chơi thú cưng, trường học/thư viện và đường dạo bộ rợp bóng cây.</p>
+        </div>
+        <div class="subcard">
+          <h3>🌾 3. Ngoại ô &amp; Nông trại</h3>
+          <p>Quỹ đất rộng rãi dành cho người chơi xây nhà, quy hoạch ruộng vườn, chuồng trại; gần rừng thông (chặt gỗ, hái nấm) và hang mỏ (đào khoáng sản).</p>
+        </div>
+        <div class="subcard">
+          <h3>🏖️ 4. Bãi biển &amp; Bến cảng</h3>
+          <p>Bãi cát trắng, cầu tàu câu cá nước mặn, hải đăng, quán kem ven biển và khu vực chợ đêm cuối tuần.</p>
+        </div>
+        <div class="subcard">
+          <h3>🛣️ 5. Hạ tầng Giao thông</h3>
+          <p>Đường nhựa phân làn cho xe máy/ô tô, vỉa hè cho người đi bộ, tuyến xe buýt chạy vòng quanh bản đồ với 6 điểm dừng cố định.</p>
+        </div>
+        <div class="subcard">
+          <h3>🤖 6. Hệ thống Lịch trình NPC</h3>
+          <p>Mỗi NPC có khung thời gian riêng (VD: 7h ăn sáng → 8h mở tiệm → 12h ăn trưa ở công viên → 18h dạo phố → 22h về ngủ) và tự thay đổi hành vi khi trời mưa hoặc có lễ hội.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>💡 Giải pháp tối ưu bản đồ liền mạch:</strong> Sử dụng kỹ thuật <strong>World Partition / Additive Scene Streaming</strong> (chỉ tải chi tiết nội thất bên trong tòa nhà khi người chơi lại gần hoặc bước qua cửa tự động) giúp thế giới rộng nhưng vẫn mượt mà 60 FPS trên máy cấu hình tầm trung.
+      </div>
+    </section>
+
+    <!-- SECTION 3: CORE MECHANICS -->
+    <section class="section" id="mechanics">
+      <div class="section-header">
+        <div class="section-icon icon-green">⚙️</div>
+        <div>
+          <h2>Hệ thống Cơ chế Gameplay Cốt lõi</h2>
+          <p>5 trụ cột hoạt động giúp người chơi tự do định hình phong cách sống yêu thích.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard">
+          <h3>🏗️ Xây dựng &amp; Trang trí Tự do</h3>
+          <ul class="clean-list">
+            <li><strong>Kiến trúc mô-đun (Modular Building):</strong> Đặt nền móng, kéo dựng tường, lắp cửa sổ, chọn kiểu mái ngói, sơn màu và lát sàn theo hệ lưới (Grid-snapping) có thể tắt/bật để đặt tự do.</li>
+            <li><strong>Nội thất &amp; Sân vườn:</strong> Hơn 300+ món đồ trang trí tương tác được (ngồi ghế, bật đèn, mở TV, nấu bếp), trồng hàng rào, làm hồ cá koi và lối đi lát đá.</li>
+          </ul>
+        </div>
+        <div class="subcard">
+          <h3>🌱 Nông nghiệp, Chăn nuôi &amp; Thú cưng</h3>
+          <ul class="clean-list">
+            <li><strong>Trồng trọt 4 mùa:</strong> Xuân (dâu, cải), Hạ (dưa hấu, cà chua), Thu (bí ngô, khoai), Đông (cây nhà kính). Quy trình: Cày đất → Gieo hạt → Tưới nước/Bón phân → Thu hoạch (có phân hạng Thường / Bạc / Vàng).</li>
+            <li><strong>Chăn nuôi &amp; Thú cưng:</strong> Nuôi gà (trứng), bò (sữa), cừu (len), heo (nấm truffle). Nhận nuôi chó/mèo có thể dắt đi dạo, chơi ném bóng và giúp giảm căng thẳng.</li>
+          </ul>
+        </div>
+        <div class="subcard">
+          <h3>💼 Kinh tế, Nghề nghiệp &amp; Khởi nghiệp</h3>
+          <ul class="clean-list">
+            <li><strong>Nghề làm thêm (Active Jobs):</strong> Shipper giao hàng bằng xe máy/đạp, phục vụ quán cà phê, câu cá, đào khoáng sản chế tác.</li>
+            <li><strong>Kinh doanh tự chủ:</strong> Thuê mặt bằng mở tiệm bánh/quán cà phê (tự chọn menu, pha chế minigame, thuê NPC phụ bếp) hoặc bán nông sản tại Chợ Nông sản cuối tuần với giá biến động theo cung-cầu.</li>
+          </ul>
+        </div>
+        <div class="subcard">
+          <h3>💖 Xã hội, Lễ hội &amp; Phương tiện</h3>
+          <ul class="clean-list">
+            <li><strong>Mối quan hệ NPC:</strong> 10 cấp độ tim thông qua trò chuyện, hoàn thành nhờ vả, tặng quà đúng sở thích → Hẹn hò → Kết hôn &amp; dọn về sống chung.</li>
+            <li><strong>Lễ hội theo mùa:</strong> Lễ hội Hoa Anh Đào (Xuân), Pháo hoa Bãi biển (Hạ), Chợ Thu hoạch (Thu), Đêm Giáng sinh Tuyết trắng (Đông).</li>
+            <li><strong>Di chuyển đa dạng:</strong> Đi bộ → Xe đạp → Xe máy → Ô tô (có cốp chứa hàng lớn) và Xe buýt công cộng (giá rẻ, đi nhanh giữa các khu).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- OUTPUT 1: CORE LOOP -->
+    <section class="section" id="core-loop">
+      <div class="section-header">
+        <div class="section-icon icon-sun">🔄</div>
+        <div>
+          <h2>(1) Vòng lặp Gameplay Chính (Core Gameplay Loop)</h2>
+          <p>Thiết kế 3 tầng vòng lặp đan xen giúp người chơi luôn có mục tiêu ngắn hạn rõ ràng và động lực dài hạn bền vững.</p>
+        </div>
+      </div>
+
+      <div class="loop-container">
+        <h3 style="text-align: center; margin-bottom: 16px;">Sơ đồ Vòng lặp Cốt lõi Hằng ngày (Daily Core Loop)</h3>
+        <div class="loop-steps">
+          <div class="loop-node n1">
+            <span class="loop-step-num">1</span>
+            <h4>Thu thập &amp; Lao động</h4>
+            <p>Chăm sóc nông trại, thu hoạch, câu cá, đào mỏ hoặc làm nghề giao hàng / đứng quầy.</p>
+          </div>
+          <div class="loop-node n2">
+            <span class="loop-step-num">2</span>
+            <h4>Chế biến &amp; Kinh doanh</h4>
+            <p>Nấu ăn, làm bánh, ép sữa thành phô mai, mang ra chợ thành phố hoặc bán tại tiệm riêng.</p>
+          </div>
+          <div class="loop-node n3">
+            <span class="loop-step-num">3</span>
+            <h4>Kiếm tiền &amp; Uy tín</h4>
+            <p>Nhận Xu (Coins), điểm kỹ năng nghề nghiệp và điểm thân thiết với cư dân thành phố.</p>
+          </div>
+          <div class="loop-node n4">
+            <span class="loop-step-num">4</span>
+            <h4>Nâng cấp &amp; Sáng tạo</h4>
+            <p>Mở rộng đất, mua nội thất, xây nhà đẹp hơn, sắm xe mới, nâng cấp dụng cụ &amp; giống cây.</p>
+          </div>
+          <div class="loop-node n5">
+            <span class="loop-step-num">5</span>
+            <h4>Nghỉ ngơi &amp; Gắn kết</h4>
+            <p>Ăn uống, tặng quà NPC, chơi với thú cưng, đi ngủ để lưu game và bước sang ngày mới.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="subcard">
+          <h3>⏱️ Micro Loop (1 – 5 phút)</h3>
+          <p>Hành động tức thì có phản hồi thỏa mãn (Juice): Tưới nước → Cây nảy mầm lấp lánh; Giao đơn hàng đúng giờ → Nhận tiền tip; Đặt bàn ghế trong góc nhìn FPS → Nghe tiếng "cạch" vui tai.</p>
+        </div>
+        <div class="subcard">
+          <h3>☀️ Daily Loop (20 – 25 phút)</h3>
+          <p>Quản lý quỹ thời gian 06:00 – 24:00 và thanh Thể lực. Người chơi chọn lịch trình mỗi sáng (VD: sáng tưới cây, chiều vào thành phố bán hàng và tặng quà cho NPC, tối về trang trí nhà).</p>
+        </div>
+        <div class="subcard">
+          <h3>🗓️ Macro / Seasonal Loop (Nhiều giờ)</h3>
+          <p>Chuyển giao 4 mùa (mỗi mùa 28 ngày), mở khóa khu vực/cửa hàng mới, đạt mốc kết hôn, hoàn thiện bộ sưu tập cá/khoáng sản, và nâng cấp từ căn nhà gỗ nhỏ thành biệt thự nông trại + chuỗi tiệm cà phê.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- OUTPUT 2: CHARACTER STATS -->
+    <section class="section" id="stats">
+      <div class="section-header">
+        <div class="section-icon icon-lavender">📊</div>
+        <div>
+          <h2>(2) Hệ thống Chỉ số Nhân vật</h2>
+          <p>Cân bằng giữa tính mô phỏng đời sống chân thực và sự thư giãn (Cozy) — không gây áp lực "chết đói" quá gắt.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Stamina -->
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-title">⚡ Thể lực (Stamina / Energy)</span>
+            <span class="badge badge-p2" id="val-stamina">100 / 100</span>
+          </div>
+          <div class="stat-bar-bg">
+            <div class="stat-bar-fill" id="bar-stamina" style="width: 100%; background: #4CAF82;"></div>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Tiêu hao:</strong> Cày đất (-4), tưới cây (-2), chặt gỗ/đào đá (-6), đạp xe đường dài (-1/phút).</li>
+            <li><strong>Phục hồi:</strong> Ngủ đủ giấc (hồi 100%), ăn thức ăn/uống cà phê, tắm bồn nước nóng.</li>
+            <li><strong>Khi về 0%:</strong> Nhân vật kiệt sức (ngất xỉu), được y tá/hàng xóm đưa về nhà ngủ đến sáng hôm sau (mất một khoản phí nhỏ hoặc khởi đầu ngày mới với 70% thể lực).</li>
+          </ul>
+        </div>
+
+        <!-- Hunger -->
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-title">🥐 Độ no / Đói (Hunger)</span>
+            <span class="badge badge-p1" id="val-hunger">85 / 100</span>
+          </div>
+          <div class="stat-bar-bg">
+            <div class="stat-bar-fill" id="bar-hunger" style="width: 85%; background: #F4B942;"></div>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Tiêu hao:</strong> Giảm dần tự nhiên theo thời gian (~4 điểm/giờ game) và giảm nhanh hơn khi lao động nặng.</li>
+            <li><strong>Phục hồi:</strong> Ăn nông sản tươi, tự nấu ăn tại bếp nhà hoặc ghé quán ăn/tiệm bánh trong thành phố.</li>
+            <li><strong>Trạng thái thưởng/phạt:</strong> No trên 80% (+10% tốc độ chạy); Dưới 20% (bụng kêu, mọi hành động tốn gấp 1.5 lần Thể lực — <em>không gây tử vong</em> để giữ chất Cozy).</li>
+          </ul>
+        </div>
+
+        <!-- Happiness -->
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-title">😊 Vui vẻ / Tinh thần (Happiness)</span>
+            <span class="badge badge-info" id="val-happy">80 / 100</span>
+          </div>
+          <div class="stat-bar-bg">
+            <div class="stat-bar-fill" id="bar-happy" style="width: 80%; background: #58B4E3;"></div>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Tăng lên:</strong> Vuốt ve thú cưng, trò chuyện NPC, sống trong ngôi nhà trang trí đẹp (điểm Decor), ăn món yêu thích, tham gia lễ hội.</li>
+            <li><strong>Giảm xuống:</strong> Làm việc quá khuya sau 23:00, dầm mưa không mang ô, để chuồng trại bẩn hoặc bị đói kéo dài.</li>
+            <li><strong>Ảnh hưởng:</strong> Trên 85% nhận buff <em>"Tràn đầy cảm hứng"</em> (+20% tỷ lệ thu hoạch nông sản hạng Vàng &amp; tăng điểm thân thiết NPC nhanh hơn).</li>
+          </ul>
+        </div>
+
+        <!-- Money -->
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-title">💰 Tiền bạc (Sunny Coins)</span>
+            <span class="badge badge-p0" id="val-money">1,500 Xu</span>
+          </div>
+          <div class="stat-bar-bg">
+            <div class="stat-bar-fill" id="bar-money" style="width: 45%; background: #FF8E6E;"></div>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Nguồn thu:</strong> Bán nông sản/chăn nuôi, giao hàng, bán bánh/cà phê tại cửa tiệm, câu cá/đào khoáng sản, hoàn thành bảng tin nhiệm vụ thành phố.</li>
+            <li><strong>Nguồn chi (Money Sinks):</strong> Mua hạt giống, con giống, nguyên liệu xây dựng, nội thất, quần áo, tiền xăng/vé xe buýt, mở rộng lô đất và thuê nhân viên.</li>
+            <li><strong>Cân bằng kinh tế:</strong> Áp dụng cơ chế giá nông sản thay đổi theo mùa &amp; sự kiện để khuyến khích đa dạng hóa nguồn thu.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive Mini Simulator -->
+      <div class="sim-box">
+        <strong>🧪 Mô phỏng nhanh tương tác Chỉ số (Prototype Tester):</strong>
+        <div class="sim-controls">
+          <button class="sim-btn" onclick="simAction('farm')">🌾 Làm nông (-15 Thể lực, -10 No, +120 Xu)</button>
+          <button class="sim-btn" onclick="simAction('eat')">🍰 Ăn bánh tiệm (+25 Thể lực, +35 No, +10 Vui, -80 Xu)</button>
+          <button class="sim-btn" onclick="simAction('pet')">🐶 Chơi với thú cưng (-5 Thể lực, +18 Vui)</button>
+          <button class="sim-btn" onclick="simAction('deliver')">🛵 Chạy giao hàng (-20 Thể lực, -12 No, +250 Xu)</button>
+          <button class="sim-btn" onclick="simAction('sleep')">🛏️ Đi ngủ qua ngày (Hồi 100% Thể lực, -15 No)</button>
+        </div>
+        <div class="sim-log" id="sim-log">👉 Nhấn các nút trên để xem cách 4 chỉ số tương tác qua lại trong vòng lặp ngày.</div>
+      </div>
+    </section>
+
+    <!-- OUTPUT 3: MVP FEATURES -->
+    <section class="section" id="mvp">
+      <div class="section-header">
+        <div class="section-icon icon-peach">🚀</div>
+        <div>
+          <h2>(3) Danh sách Tính năng Ưu tiên cho Bản Thử nghiệm (MVP)</h2>
+          <p>Tập trung vào "Vertical Slice" (Lát cắt dọc hoàn chỉnh) có thể chơi thử trong 30–60 phút để kiểm chứng cảm giác chơi trước khi mở rộng quy mô.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mức ưu tiên</th>
+              <th>Nhóm tính năng</th>
+              <th>Phạm vi cụ thể cho bản MVP</th>
+              <th>Lý do ưu tiên / Mục tiêu kiểm chứng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-p0">P0 — Bắt buộc</span></td>
+              <td><strong>Điều khiển &amp; Camera TPS/FPS</strong></td>
+              <td>Di chuyển 3D mượt mà (đi bộ, chạy, nhảy), chuyển đổi TPS ↔ FPS mượt, tương tác vật thể (Raycast + Prompt UI).</td>
+              <td>Đảm bảo "Game Feel" dễ thương, không gây chóng mặt khi chuyển góc nhìn.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-p0">P0 — Bắt buộc</span></td>
+              <td><strong>Bản đồ Mini (1 Khu Nông trại + 1 Khu Phố nhỏ)</strong></td>
+              <td>1 mảnh đất nông trại cơ bản nối liền đường nhựa tới 1 cụm phố gồm: Siêu thị hạt giống, Quán cà phê, Quảng trường nhỏ.</td>
+              <td>Kiểm chứng thiết kế thế giới liền mạch &amp; tối ưu hiệu năng đồ họa 3D Cute.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-p0">P0 — Bắt buộc</span></td>
+              <td><strong>Chu kỳ Ngày/Đêm &amp; 4 Chỉ số</strong></td>
+              <td>Đồng hồ 24h, ánh sáng ngày/đêm, 2 thời tiết (Nắng &amp; Mưa), hệ thống Thể lực / Đói / Vui vẻ / Tiền + Giường ngủ lưu game.</td>
+              <td>Tạo khung xương cho vòng lặp Daily Core Loop.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-p0">P0 — Bắt buộc</span></td>
+              <td><strong>Nông nghiệp Cơ bản &amp; Túi đồ</strong></td>
+              <td>Hệ thống Inventory + Hotbar; 3 công cụ (Cuốc, Bình tưới, Hạt giống); 4 loại cây trồng; Thùng bán hàng hoặc NPC thu mua.</td>
+              <td>Kiểm chứng vòng lặp kiếm tiền cốt lõi (Trồng → Thu hoạch → Bán → Mua).</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-p1">P1 — Rất cao</span></td>
+              <td><strong>Xây dựng &amp; Trang trí Cấp 1</strong></td>
+              <td>1 căn nhà mẫu sẵn khung + chế độ đặt/xoay/xóa 20–30 món nội thất trong nhà &amp; sân vườn (tối ưu trải nghiệm góc nhìn FPS).</td>
+              <td>Thử nghiệm điểm nhấn sáng tạo và tính gây nghiện của trang trí.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-p1">P1 — Rất cao</span></td>
+              <td><strong>NPC Lịch trình Cơ bản (3–5 NPC)</strong></td>
+              <td>3–5 NPC có lịch trình đơn giản (Sáng ra phố, Tối về nhà), hội thoại nhánh cơ bản, tặng quà tăng điểm thân thiết.</td>
+              <td>Tạo sức sống cho thành phố, tránh cảm giác bản đồ trống rỗng.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-p1">P1 — Rất cao</span></td>
+              <td><strong>1 Nghề phụ &amp; 1 Phương tiện</strong></td>
+              <td>Minigame giao hàng đơn giản + Xe đạp có thể lái quanh khu phố.</td>
+              <td>Đa dạng hóa hoạt động ngoài nông trại và kiểm chứng vật lý phương tiện.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-p2">P2 — Sau MVP</span></td>
+              <td><strong>Mở rộng Quy mô (Post-MVP)</strong></td>
+              <td>Xây dựng tường/mái tự do, Chăn nuôi + Thú cưng, mở tiệm kinh doanh riêng, hệ thống kết hôn, 4 mùa + Lễ hội, Ô tô &amp; Xe buýt.</td>
+              <td>Tránh "Scope Creep" (phình quy mô) làm chậm tiến độ bản chơi thử đầu tiên.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- OUTPUT 4: ENGINE & ROADMAP -->
+    <section class="section" id="engine">
+      <div class="section-header">
+        <div class="section-icon icon-sky">🛠️</div>
+        <div>
+          <h2>(4) Đề xuất Game Engine &amp; Lộ trình Phát triển</h2>
+          <p>So sánh khách quan giữa Unity và Unreal Engine 5 cho thể loại 3D Stylized Life Sim cùng kế hoạch triển khai 12 tháng.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom: 18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tiêu chí đánh giá</th>
+              <th>Unity (URP — Khuyên dùng ⭐)</th>
+              <th>Unreal Engine 5</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Đồ họa 3D Cute / Stylized</strong></td>
+              <td>Rất mạnh với <strong>URP (Universal Render Pipeline)</strong> và Shader Graph để làm Toon/Pastel shading nhẹ, sắc nét.</td>
+              <td>Rất đẹp nhưng thiên về siêu thực (Lumen/Nanite); cần tinh chỉnh tắt bớt nhiều tính năng nặng để ra chất Cute mượt mà.</td>
+            </tr>
+            <tr>
+              <td><strong>Hiệu năng &amp; Đa nền tảng</strong></td>
+              <td>Nhẹ, dễ tối ưu cho PC cấu hình yếu, Laptop và đặc biệt cực tốt nếu muốn port lên <strong>Nintendo Switch / Mobile</strong> (tệp khách hàng chính của game Cozy).</td>
+              <td>Yêu cầu phần cứng cao hơn; việc tối ưu cho Switch hoặc máy tầm trung tốn nhiều công sức hơn.</td>
+            </tr>
+            <tr>
+              <td><strong>Hệ thống UI &amp; Dữ liệu (Inventory, Quest, NPC)</strong></td>
+              <td>C# kết hợp ScriptableObjects rất linh hoạt, kho Asset Store khổng lồ cho thể loại Farming/Life Sim (tiết kiệm 30–40% thời gian làm prototype).</td>
+              <td>Blueprints trực quan cho thiết kế nhanh, nhưng xây dựng hệ thống UI phức tạp (UMG) và quản lý dữ liệu lớn bằng C++ đòi hỏi kỹ năng cao hơn.</td>
+            </tr>
+            <tr>
+              <td><strong>Quy mô đội ngũ phù hợp</strong></td>
+              <td><strong>Solo Dev hoặc Team Indie nhỏ (2–6 người).</strong></td>
+              <td>Team trung bình đến lớn (6–15+ người) hoặc đội ngũ đã thành thạo UE.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <strong>🏆 Kết luận lựa chọn Engine:</strong> Chọn <strong>Unity 6 (sử dụng URP + Cinemachine + Input System)</strong>. Đây là lựa chọn đã được chứng minh thành công bởi các tựa game cùng thể loại như <em>Dinkum</em>, <em>My Time at Sandrock</em> và <em>Coral Island</em> (trước khi chuyển đổi quy mô lớn), giúp đội ngũ nhỏ ra mắt bản MVP nhanh nhất và dễ tiếp cận người chơi trên cả PC lẫn Switch.
+      </div>
+
+      <h3 style="margin-top: 26px; margin-bottom: 6px;">📅 Lộ trình Phát triển Cơ bản (Dự kiến 12 tháng cho Team Indie 3–5 người)</h3>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-header">
+            <h4>Giai đoạn 1: Tiền sản xuất &amp; Nguyên mẫu Xám (Pre-Production &amp; Greybox)</h4>
+            <span class="timeline-duration">Tháng 1 – Tháng 2</span>
+          </div>
+          <p>Chốt GDD chi tiết, xây dựng Art Bible (bảng màu, tỷ lệ nhân vật chibi), dựng bản đồ khối trắng (Greybox), lập trình xong nhân vật di chuyển + chuyển đổi TPS/FPS + hệ thống ngày/đêm cơ bản.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-header">
+            <h4>Giai đoạn 2: Xây dựng Bản Thử nghiệm MVP (Vertical Slice)</h4>
+            <span class="timeline-duration">Tháng 3 – Tháng 5</span>
+          </div>
+          <p>Hoàn thiện toàn bộ các tính năng <strong>P0 &amp; P1</strong>: trồng trọt, 4 chỉ số nhân vật, túi đồ, mua bán, đặt nội thất cơ bản, 5 NPC có lịch trình, xe đạp và âm thanh nền. Tổ chức Playtest nội bộ để sửa lỗi "Game Feel".</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-header">
+            <h4>Giai đoạn 3: Sản xuất Nội dung Chính (Full Production — Alpha)</h4>
+            <span class="timeline-duration">Tháng 6 – Tháng 9</span>
+          </div>
+          <p>Mở rộng đầy đủ 5 khu vực bản đồ (Trung tâm, Khu dân cư, Nông trại, Rừng/Mỏ, Bãi biển). Bổ sung xây nhà mô-đun (tường/mái), chăn nuôi &amp; thú cưng, mở tiệm kinh doanh, 20+ NPC, hệ thống hẹn hò/kết hôn, ô tô/xe buýt và đủ 4 mùa thời tiết.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-header">
+            <h4>Giai đoạn 4: Đánh bóng, Cân bằng &amp; Ra mắt Demo (Beta &amp; Launch)</h4>
+            <span class="timeline-duration">Tháng 10 – Tháng 12</span>
+          </div>
+          <p>Cân bằng kinh tế (giá bán, tốc độ kiếm tiền), tối ưu FPS &amp; thời gian tải, thêm hiệu ứng hạt (VFX) &amp; nhạc nền theo mùa, sửa lỗi (QA/Bug fixing). Phát hành bản Demo miễn phí (Steam Next Fest) thu thập phản hồi trước khi ra mắt Early Access.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Camera Tab Switcher
+  function switchCam(mode, btn) {
+    document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.cam-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('cam-' + mode).classList.add('active');
+  }
+
+  // Interactive Stat Simulator
+  const state = {
+    stamina: 100,
+    hunger: 85,
+    happy: 80,
+    money: 1500
+  };
+
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function updateStatUI(msg) {
+    document.getElementById('val-stamina').textContent = state.stamina + ' / 100';
+    document.getElementById('bar-stamina').style.width = state.stamina + '%';
+
+    document.getElementById('val-hunger').textContent = state.hunger + ' / 100';
+    document.getElementById('bar-hunger').style.width = state.hunger + '%';
+
+    document.getElementById('val-happy').textContent = state.happy + ' / 100';
+    document.getElementById('bar-happy').style.width = state.happy + '%';
+
+    document.getElementById('val-money').textContent = state.money.toLocaleString('vi-VN') + ' Xu';
+    document.getElementById('bar-money').style.width = clamp((state.money / 3000) * 100, 5, 100) + '%';
+
+    document.getElementById('sim-log').textContent = msg;
+  }
+
+  function simAction(type) {
+    if (type === 'farm') {
+      if (state.stamina < 15) return updateStatUI('⚠️ Thể lực quá thấp! Hãy ăn uống hoặc đi ngủ trước khi tiếp tục làm nông.');
+      state.stamina = clamp(state.stamina - 15, 0, 100);
+      state.hunger = clamp(state.hunger - 10, 0, 100);
+      state.money += 120;
+      updateStatUI('🌾 Bạn vừa thu hoạch & bán nông sản! (+120 Xu, -15 Thể lực, -10 Độ no)');
+    } else if (type === 'eat') {
+      if (state.money < 80) return updateStatUI('⚠️ Không đủ 80 Xu để mua bánh!');
+      state.money -= 80;
+      state.stamina = clamp(state.stamina + 25, 0, 100);
+      state.hunger = clamp(state.hunger + 35, 0, 100);
+      state.happy = clamp(state.happy + 10, 0, 100);
+      updateStatUI('🍰 Bánh mới ra lò thật ngon! (+25 Thể lực, +35 Độ no, +10 Vui vẻ, -80 Xu)');
+    } else if (type === 'pet') {
+      state.stamina = clamp(state.stamina - 5, 0, 100);
+      state.happy = clamp(state.happy + 18, 0, 100);
+      updateStatUI('🐶 Cún con vẫy đuôi vui mừng! (+18 Vui vẻ, -5 Thể lực)');
+    } else if (type === 'deliver') {
+      if (state.stamina < 20) return updateStatUI('⚠️ Bạn quá mệt để chạy xe giao hàng. Hãy nghỉ ngơi!');
+      state.stamina = clamp(state.stamina - 20, 0, 100);
+      state.hunger = clamp(state.hunger - 12, 0, 100);
+      state.money += 250;
+      updateStatUI('🛵 Giao hàng đúng giờ khắp thành phố! (+250 Xu, -20 Thể lực, -12 Độ no)');
+    } else if (type === 'sleep') {
+      state.stamina = 100;
+      state.hunger = clamp(state.hunger - 15, 10, 100);
+      updateStatUI('🛏️ Chào buổi sáng ngày mới! Thể lực đã hồi đầy 100%.');
     }
+  }
 
-    function openDrawer() {
-      renderTracklist();
-      drawerOverlay.classList.add("is-open");
-      tracklistDrawer.classList.add("is-open");
-    }
-
-    function closeDrawer() {
-      drawerOverlay.classList.remove("is-open");
-      tracklistDrawer.classList.remove("is-open");
-    }
-
-    btnTracklist.addEventListener("click", openDrawer);
-    drawerClose.addEventListener("click", closeDrawer);
-    drawerOverlay.addEventListener("click", closeDrawer);
-
-    // Show "Quay lại Sân thượng ↑" when scrolled down into the City
-    const btnBackRooftop = document.getElementById("btn-back-rooftop");
-    function handleScroll() {
-      const scrolledIntoCity = window.scrollY > window.innerHeight * 0.45;
-      btnBackRooftop.classList.toggle("is-visible", scrolledIntoCity);
-    }
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-
-    // Slow-Mo & Zen UI Toggle
-    const btnSlowMo = document.getElementById("btn-slowmo");
-    const btnToggleUi = document.getElementById("btn-toggle-ui");
-    const btnRestoreUi = document.getElementById("btn-restore-ui");
-
-    btnSlowMo.addEventListener("click", () => {
-      isSlowMo = !isSlowMo;
-      btnSlowMo.classList.toggle("is-active", isSlowMo);
+  // Active nav highlight on scroll
+  const sections = document.querySelectorAll('section');
+  const navLinks = document.querySelectorAll('.nav-link');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      const top = sec.offsetTop - 120;
+      if (pageYOffset >= top) current = sec.getAttribute('id');
     });
-
-    btnToggleUi.addEventListener("click", () => {
-      closeTrackModal();
-      closeDrawer();
-      document.body.classList.add("ui-hidden");
-    });
-
-    btnRestoreUi.addEventListener("click", () => {
-      document.body.classList.remove("ui-hidden");
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        if (modalBackdrop.classList.contains("is-open")) closeTrackModal();
-        else if (tracklistDrawer.classList.contains("is-open")) closeDrawer();
-        else if (document.body.classList.contains("ui-hidden")) document.body.classList.remove("ui-hidden");
-      } else if (e.code === "Space" && modalBackdrop.classList.contains("is-open")) {
-        e.preventDefault();
-        togglePlay();
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) {
+        link.classList.add('active');
       }
     });
-
-    renderTracklist();
-  </script>
+  });
+</script>
 </body>
 </html>
-Đang hiển thị da-khuc-tren-mai-co-thanh-pho-am-nhac.html.
+Đang hiển thị GDD_Sunnyvale_Life_3D_Cute.html.
